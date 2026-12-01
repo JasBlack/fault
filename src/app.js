@@ -97,7 +97,9 @@ function edited(){$('#patchName').textContent=currentLook!=null?patches[currentL
 const snapKeys=new Set(definitions.filter(d=>d[4]===1&&d[2]-d[1]<=3).map(d=>d[0]));
 // Looks are toggled on and off. With one selected it behaves as a normal look; with several, every setting is the
 // weighted mix of the selected looks and the blend bar sets the weights. Switches follow the heaviest look.
-let sel=[],wts=[];const MAXBLEND=4;
+let sel=[],wts=[];const MAXBLEND=4;let blendMode=false;
+// Blend mode is off by default: a click switches to that look alone. With it on, clicks add and remove looks from the mix.
+function setBlendMode(on,quiet){blendMode=on;const b=$('#blendMode');b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));if(!on&&sel.length>1){const top=sel[wts.indexOf(Math.max(...wts))];currentLook=null;setPatch(top);}if(on&&!quiet)toast('Blend on: click more looks to mix them in');}
 function lookState(i){return lookEdits.has(i)?lookEdits.get(i):freshLook(i);}
 function applyBlend(){const S=sel.map(lookState),top=wts.indexOf(Math.max(...wts));
  for(const k of Object.keys(defaults)){if(maskKeys.includes(k)||k==='bypass')continue;if(snapKeys.has(k)){state[k]=S[top][k];continue;}let v=0,ok=true;S.forEach((x,n)=>{if(typeof x[k]!=='number')ok=false;else v+=x[k]*wts[n];});if(!ok)continue;const d=definitions.find(d=>d[0]===k),st=d?d[4]:.001;state[k]=+(Math.round(v/st)*st).toFixed(4);}
@@ -113,7 +115,7 @@ function toggleLook(i){if(sel.length===1&&currentLook!=null)lookEdits.set(curren
  if(sel.length===1){const only=sel[0];currentLook=null;setPatch(only);return;}
  currentLook=null;wts=sel.map(()=>1/sel.length);const top=sel[0];setSubject(sel.some(n=>patches[n].subject));$('#patchName').textContent=sel.map(n=>patches[n].name.toUpperCase()).join(' + ');document.querySelectorAll('.preset').forEach((b,n)=>b.classList.toggle('selected',sel.includes(n)));applyBlend();markEdited();engine?.clear();}
 function setPatch(i){sel=[i];wts=[1];renderBlendBar();if(currentLook!=null)lookEdits.set(currentLook,{...state,bypass:0});state=lookEdits.has(i)?{...lookEdits.get(i),bypass:0}:freshLook(i);currentLook=i;setSubject(!!patches[i].subject);markEdited();$('#bypass').classList.remove('on');$('#bypass').setAttribute('aria-pressed','false');$('#patchName').textContent=patches[i].name.toUpperCase();document.querySelectorAll('.preset').forEach((b,n)=>b.classList.toggle('selected',n===i));renderControls();engine?.clear();}
-patches.forEach((p,i)=>{const b=document.createElement('button');b.className='preset';b.style.setProperty('--tone',p.tone);b.dataset.look=i;b.innerHTML=`<span class="thumb"><span class="num">${String.fromCharCode(65+i)}</span></span><span class="caption"><strong>${p.name}</strong></span>`;b.onclick=()=>toggleLook(i);b.ondblclick=()=>{currentLook=sel.length===1?currentLook:null;if(!(sel.length===1&&sel[0]===i))setPatch(i);};$('#presets').append(b);});
+patches.forEach((p,i)=>{const b=document.createElement('button');b.className='preset';b.style.setProperty('--tone',p.tone);b.dataset.look=i;b.innerHTML=`<span class="thumb"><span class="num">${String.fromCharCode(65+i)}</span></span><span class="caption"><strong>${p.name}</strong></span>`;b.onclick=e=>{if(e.shiftKey&&!blendMode)setBlendMode(true,true);if(blendMode)toggleLook(i);else setPatch(i);};$('#presets').append(b);});
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-selected',String(x===b));});renderControls();});
 const demo=document.createElement('canvas'),bars=document.createElement('canvas');demo.width=bars.width=1920;demo.height=bars.height=1080;
 function drawBars(c,t){const ctx=c.getContext('2d'),colours=['#dfdfdf','#dddd00','#00cccc','#00bb00','#c000bb','#dd0000','#0000bb'];colours.forEach((color,i)=>{ctx.fillStyle=color;ctx.fillRect(i*c.width/7,0,c.width/7+1,c.height*.76);});ctx.fillStyle='#111';ctx.fillRect(0,c.height*.76,c.width,c.height*.24);for(let i=0;i<12;i++){ctx.fillStyle=`rgb(${i*23},${i*23},${i*23})`;ctx.fillRect(i*c.width/12,c.height*.79,c.width/12+1,c.height*.15);}ctx.fillStyle='white';ctx.fillRect((t*80)%c.width,0,3,c.height);}
@@ -368,4 +370,4 @@ async function salientTick(){if(!salient||salientBusy||performance.now()-salient
   const m=new Uint8Array(MW*MH),t=lo+(hi-lo)*.5;for(let y=0;y<MH;y++){const sy=Math.min(h-1,Math.floor(y*k))*320;for(let x=0;x<MW;x++)m[y*MW+x]=o[sy+Math.min(w-1,Math.floor(x*k))]>t?1:0;}
   salientMask=m;}catch(e){console.error(e);}finally{salientBusy=false;}}
 
-$('#resetLook').onclick=resetLook;
+$('#resetLook').onclick=resetLook;$('#blendMode').onclick=()=>setBlendMode(!blendMode);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.2
+
+- Clicking a look switches to it alone again. Blending is now a mode: press **blend** under the grid (or shift-click a look), then click looks to add or remove them and drag the bar to set the mix. Turning blend off keeps the look with the biggest share.
+
 ## 1.13.1
 
 - New look **Etch** (dark, with bright etched outlines), from a patch made by editing Ember. It takes Heat bloom's place; Heat bloom is removed.
