@@ -31,19 +31,20 @@ float noise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*
 // uneven walk down the screen instead (straight runs, then leaning one way or the other for a while), jumps at the
 // occasional seam, and drifts differently across the width so the columns fan and bend, as a free-running
 // oscillator does.
-uniform float disorder;
-float texturePhase(vec2 p){float line=floor(p.y*SH),zig=abs(fract(line/8.)-.5)*2.;
- float regular=zig*.85+.4*sin(line*.043+time*.25)+.15*sin(line*.31-time*.4);
+uniform float disorder,crawl;
+// Crawl: the stray oscillator is not locked to the line rate, so its pattern creeps up the screen and shimmers.
+float texturePhase(vec2 p){float tm=time*(1.+crawl*14.),line=floor(p.y*SH)+2.*floor(time*crawl*18.),zig=abs(fract(line/8.)-.5)*2.;
+ float regular=zig*.85+.4*sin(line*.043+tm*.25)+.15*sin(line*.31-tm*.4);
  float l=floor(line/2.)*2.;
  // Chevrons whose arm length and lean keep changing, on top of a slow drift.
- float arm=l/19.+1.5*noise1(l*.021+time*.03)+.45*noise1(l*.07+5.1);
- float lean=.12+.62*noise1(l*.015+13.+time*.02);
- float walk=lean*(abs(fract(arm)-.5)*2.-.5)+.7*(noise1(l*.009+time*.03+2.)-.5);
- float seam=.5*floor(2.2*noise1(l*.012+time*.015+41.));
- float fan=1.2*(noise2(vec2(p.x*2.2,l*.005)+time*.012)-.5)+.3*(noise2(vec2(p.x*6.,l*.014)+3.7)-.5);
- return 2.*PI*(p.x*CYC/max(carrierScale,1.)+mix(mod(line,2.)*.5,mix(regular,walk+seam+fan,disorder),weave));}
+ float arm=l/19.+1.5*noise1(l*.021+tm*.03)+.45*noise1(l*.07+5.1);
+ float lean=.12+.62*noise1(l*.015+13.+tm*.02);
+ float walk=lean*(abs(fract(arm)-.5)*2.-.5)+.7*(noise1(l*.009+tm*.03+2.)-.5);
+ float seam=.5*floor(2.2*noise1(l*.012+tm*.015+41.));
+ float fan=1.2*(noise2(vec2(p.x*2.2,l*.005)+tm*.012)-.5)+.3*(noise2(vec2(p.x*6.,l*.014)+3.7)-.5);
+ return 2.*PI*(p.x*CYC/max(carrierScale,1.)+crawl*.35*sin(time*1.7+line*.02)+mix(mod(line,2.)*.5,mix(regular,walk+seam+fan,disorder),weave));}
 // How strongly the texture shows at a point: with disorder it comes and goes in patches.
-float texturePatch(vec2 p){return mix(1.,.15+1.25*smoothstep(.22,.62,noise2(vec2(p.x*2.2,floor(p.y*SH)*.009)+time*.012+11.)),disorder*.85);}
+float texturePatch(vec2 p){float tm=time*(1.+crawl*14.);return mix(1.,.15+1.25*smoothstep(.22,.62,noise2(vec2(p.x*2.2,floor(p.y*SH)*.009)+tm*.012+11.)),disorder*.85);}
 // Selection: where the effect applies. A key taken from the source picture (a brightness band or a colour) and/or
 // a painted mask, both in picture space. With neither in use the whole picture is selected.
 uniform float keyMode,keyLow,keyHigh,keySoft,keyR,keyG,keyB,keyTol,maskPaint,maskInvert,lineWidth,lineSens;
@@ -101,7 +102,7 @@ float encodeSignal(sampler2D s,vec2 p,vec2 fit,float own){
     for(int L=0;L<3;L++){float sc=540./dithSize/(1.+float(L)*.7);vec2 q=vec2(ip.x*1.7778,ip.y)*sc+float(L)*17.3,g=floor(q);float n=g.x*.731+g.y*57.31+float(L)*9.1,h=hash(n),h2=hash(n+3.7),h3=hash(n+8.3);
      vec2 ctr=vec2(.3+.4*h2,.3+.4*h3)+.07*vec2(sin(time*(.3+h)+h2*6.28),cos(time*(.25+h3)+h*6.28));float r=.1+.16*h3*dens+.05*float(L);
      float lit=smoothstep(h*.92-.06,h*.92+.06,dens*1.05-.02);d+=lit*smoothstep(r,r*.25,length(q-g-ctr))*(.55+.45*sin(time*(.8+2.*h2)+h*6.28))*(1.-.22*float(L));}
-    d=min(d*(1.1+1.5*dens),1.3);c.x=mix(c.x,d,dith);c.yz*=mix(1.,min(d,1.),dith);}
+    d=min(d*(1.1+1.5*dens)+.3*dens*dens,1.3);c.x=mix(c.x,d,dith);c.yz*=mix(1.,min(d,1.),dith);}
    else{vec2 g=floor(vec2(ip.x*1.7778,ip.y)*540./dithSize);float t=(mod(g.x+2.*mod(floor(g.y/3.),2.),4.)+.5)/4.;d=step(t,dens*1.02-.01);c.x=mix(c.x,d*(.35+.65*yl),dith);c.yz*=mix(1.,d,dith);}
    yl=clamp(c.x,0.,1.2);}
   // Colouriser, the analogue way: brightness turns the phase of the colour carrier, so hue sweeps smoothly

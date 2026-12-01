@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.0 — blend, crawl
+
+- **Blend** (under the looks): choose a second look and drag the slider to morph every setting from the current look toward it. Switch-type settings change over at the halfway point. Picking a look sets the blend back to 0.
+- **Crawl** (tube tab, Carrier texture): the line and zig-zag patterns creep up the screen and shimmer, as an unlocked oscillator does. On by default at 0.3 for every look that shows the texture.
+- **Star dust**: default cell size 1 (down to 0.3), and the picture reads more clearly through the points.
+- **Ember** takes Neon wire's place in the grid; Neon wire is removed.
+
 ## 1.11.0
 
 - New look **Ember**: a hot orange plate, from a patch made by editing Acid plate.
