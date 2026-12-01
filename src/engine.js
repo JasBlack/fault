@@ -46,13 +46,20 @@ float texturePhase(vec2 p){float line=floor(p.y*SH),zig=abs(fract(line/8.)-.5)*2
 float texturePatch(vec2 p){return mix(1.,.15+1.25*smoothstep(.22,.62,noise2(vec2(p.x*2.2,floor(p.y*SH)*.009)+time*.012+11.)),disorder*.85);}
 // Selection: where the effect applies. A key taken from the source picture (a brightness band or a colour) and/or
 // a painted mask, both in picture space. With neither in use the whole picture is selected.
-uniform float keyMode,keyLow,keyHigh,keySoft,keyR,keyG,keyB,keyTol,maskPaint,maskInvert;
+uniform float keyMode,keyLow,keyHigh,keySoft,keyR,keyG,keyB,keyTol,maskPaint,maskInvert,lineWidth,lineSens;
+float kl(sampler2D src,vec2 o){return dot(texture(src,clamp(o,0.,1.)).rgb,vec3(.299,.587,.114));}
+// Drawn lines: a pixel darker (or lighter) than the picture on both sides of it, in any direction. Big flat areas are not lines.
+float lineKey(sampler2D src,vec2 o){vec2 ts=vec2(textureSize(src,0));float c=kl(src,o),best=0.;
+ for(int j=0;j<2;j++){float r=lineWidth*ts.y/1080.*(j==0?1.:.5);
+  for(int k=0;k<4;k++){float an=float(k)*.7854;vec2 d=vec2(cos(an),sin(an))*r/ts;float p=kl(src,o+d),q=kl(src,o-d);best=max(best,max(min(p-c,q-c),min(c-p,c-q)));}}
+ return best;}
 float selection(sampler2D src,sampler2D paint,vec2 fit,vec2 p){
  if(keyMode<.5&&maskPaint<.5)return 1.;
  float sel=0.,s=max(keySoft,.002);
  if(keyMode>.5){vec2 o=(p-.5)/fit+.5;vec3 c=vec3(0);if(all(greaterThanEqual(o,vec2(0)))&&all(lessThanEqual(o,vec2(1))))c=texture(src,o).rgb;
   if(keyMode<1.5){float y=dot(c,vec3(.299,.587,.114));sel=smoothstep(keyLow-s,keyLow,y)*(1.-smoothstep(keyHigh,keyHigh+s,y));}
-  else sel=1.-smoothstep(keyTol,keyTol+s,distance(c,vec3(keyR,keyG,keyB))/1.732);}
+  else if(keyMode<2.5)sel=1.-smoothstep(keyTol,keyTol+s,distance(c,vec3(keyR,keyG,keyB))/1.732);
+  else{float t=.5*(1.-lineSens);sel=smoothstep(t,t+s,lineKey(src,o));}}
  if(maskPaint>.5)sel=max(sel,texture(paint,clamp(p,0.,1.)).r);
  return mix(sel,1.-sel,maskInvert);
 }

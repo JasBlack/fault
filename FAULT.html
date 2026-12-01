@@ -89,7 +89,7 @@ body.sheet-on #sheet{height:var(--sheet,54dvh)}#sheetBody .presets{gap:4px;grid-
 </style></head>
 <body data-ui="dark">
 <header>
- <div class="header-left"><div class="brandbox"><span class="brand">FAULT</span><span class="brand-ver">v1.8.1</span></div><div class="status"><span><i class="led"></i>live</span><span class="rec-status"><i class="led off"></i>rec</span></div><div id="toast" role="status" aria-live="polite"><i class="busy" aria-hidden="true"><b></b><b></b><b></b></i><span class="msg"></span></div></div>
+ <div class="header-left"><div class="brandbox"><span class="brand">FAULT</span><span class="brand-ver">v1.9.0</span></div><div class="status"><span><i class="led"></i>live</span><span class="rec-status"><i class="led off"></i>rec</span></div><div id="toast" role="status" aria-live="polite"><i class="busy" aria-hidden="true"><b></b><b></b><b></b></i><span class="msg"></span></div></div>
  <div class="transport"><button class="primary open-key" id="loadA">open image / video</button><button id="camera" class="camera-key" aria-pressed="false" title="Use your camera as the source">live cam</button><button id="record" class="record-key" title="Record: saves a picture, or records a video from start to end"><span class="rec-dot"></span>record</button></div>
  <div class="header-right"><button id="help" title="How to use FAULT">guide</button><button id="fullscreen" class="icon-key" title="Fullscreen output" aria-label="Fullscreen output">⛶</button><button id="theme" class="icon-key" title="Light / dark" aria-label="Switch to light theme">◐</button></div>
 </header>
@@ -2080,13 +2080,20 @@ float texturePhase(vec2 p){float line=floor(p.y*SH),zig=abs(fract(line/8.)-.5)*2
 float texturePatch(vec2 p){return mix(1.,.15+1.25*smoothstep(.22,.62,noise2(vec2(p.x*2.2,floor(p.y*SH)*.009)+time*.012+11.)),disorder*.85);}
 // Selection: where the effect applies. A key taken from the source picture (a brightness band or a colour) and/or
 // a painted mask, both in picture space. With neither in use the whole picture is selected.
-uniform float keyMode,keyLow,keyHigh,keySoft,keyR,keyG,keyB,keyTol,maskPaint,maskInvert;
+uniform float keyMode,keyLow,keyHigh,keySoft,keyR,keyG,keyB,keyTol,maskPaint,maskInvert,lineWidth,lineSens;
+float kl(sampler2D src,vec2 o){return dot(texture(src,clamp(o,0.,1.)).rgb,vec3(.299,.587,.114));}
+// Drawn lines: a pixel darker (or lighter) than the picture on both sides of it, in any direction. Big flat areas are not lines.
+float lineKey(sampler2D src,vec2 o){vec2 ts=vec2(textureSize(src,0));float c=kl(src,o),best=0.;
+ for(int j=0;j<2;j++){float r=lineWidth*ts.y/1080.*(j==0?1.:.5);
+  for(int k=0;k<4;k++){float an=float(k)*.7854;vec2 d=vec2(cos(an),sin(an))*r/ts;float p=kl(src,o+d),q=kl(src,o-d);best=max(best,max(min(p-c,q-c),min(c-p,c-q)));}}
+ return best;}
 float selection(sampler2D src,sampler2D paint,vec2 fit,vec2 p){
  if(keyMode<.5&&maskPaint<.5)return 1.;
  float sel=0.,s=max(keySoft,.002);
  if(keyMode>.5){vec2 o=(p-.5)/fit+.5;vec3 c=vec3(0);if(all(greaterThanEqual(o,vec2(0)))&&all(lessThanEqual(o,vec2(1))))c=texture(src,o).rgb;
   if(keyMode<1.5){float y=dot(c,vec3(.299,.587,.114));sel=smoothstep(keyLow-s,keyLow,y)*(1.-smoothstep(keyHigh,keyHigh+s,y));}
-  else sel=1.-smoothstep(keyTol,keyTol+s,distance(c,vec3(keyR,keyG,keyB))/1.732);}
+  else if(keyMode<2.5)sel=1.-smoothstep(keyTol,keyTol+s,distance(c,vec3(keyR,keyG,keyB))/1.732);
+  else{float t=.5*(1.-lineSens);sel=smoothstep(t,t+s,lineKey(src,o));}}
  if(maskPaint>.5)sel=max(sel,texture(paint,clamp(p,0.,1.)).r);
  return mix(sel,1.-sel,maskInvert);
 }
@@ -2502,13 +2509,13 @@ const groups={
  tube:[['Carrier texture','Let the colour carrier show as a dot pattern, and let it wander.',[['leak','Carrier texture',0,2,.01,0,''],['weave','Weave',0,1,.001,0,''],['disorder','Disorder',0,1,.001,.8,''],['carrierScale','Carrier size',1,5,.01,1,'×'],['smear','Chroma smear',0,1,.001,0,'']]],
  ['Tube','How the screen makes light. Pick a set above, then adjust.',[['crt','Cathode-ray tube',0,1,1,0,''],['mask','Mask: 0 none · 1 stripes · 2 slots · 3 dots',0,3,1,1,''],['pixelSize','Mask pitch',3,24,.25,6,'px'],['phosphor','Mask strength',0,1,.01,.25,''],['beam','Scanline beam',0,1,.001,.7,''],['lines','Visible lines',180,576,1,288,''],['picture','Picture (contrast)',.6,2.5,.01,1.2,''],['black','Black level cut',0,.4,.001,.07,''],['focus','Focus',0,1,.001,.6,''],['vivid','Phosphor colour',0,1,.001,.6,''],['cool','White point 6500K → 9300K',0,1,.001,0,''],['mono','Monochrome tube',0,1,1,0,''],['monoTint','Mono phosphor: 0 white · 1 green · 2 amber · 3 ice blue',0,3,1,0,''],['persist','Phosphor persistence',0,.95,.001,0,''],['converge','Convergence error',0,1,.001,0,'']]],
  ['Glass','The faceplate in front of the phosphor.',[['shape','Screen shape 16:9 → 4:3',0,1,1,0,''],['curve','Screen curve',0,1,.001,0,''],['cylinder','Cylindrical tube',0,1,1,0,''],['bloom','Glow',0,1,.001,0,''],['halation','Halation',0,1,.001,.4,''],['glass','Glass reflection',0,1,.001,.4,''],['vignette','Dark corners',0,1,.001,0,''],['grille','Flat stripe mask (tube off)',0,1,.001,0,'']]]]
- ,mask:[['Key from the picture','Select by brightness or by colour. It follows moving video.',[['keyMode','Key: 0 off · 1 brightness · 2 colour',0,2,1,0,''],['keyLow','Brightness from',0,1,.001,.5,''],['keyHigh','Brightness to',0,1,.001,1,''],['keyTol','Colour tolerance',0,1,.001,.18,''],['keySoft','Edge softness',0,.5,.001,.06,'']]],
+ ,mask:[['Key from the picture','Select by brightness, by colour, or just the drawn lines (the outlines in a cartoon). It follows moving video.',[['keyMode','Key: 0 off · 1 brightness · 2 colour · 3 lines',0,3,1,0,''],['keyLow','Brightness from',0,1,.001,.5,''],['keyHigh','Brightness to',0,1,.001,1,''],['keyTol','Colour tolerance',0,1,.001,.18,''],['keySoft','Edge softness',0,.5,.001,.06,''],['lineWidth','Lines: widest line',1,24,.1,10,'px'],['lineSens','Lines: sensitivity',0,1,.001,.8,'']]],
  ['Cloak','Fill the selection with the picture beside it, so the subject vanishes into its background.',[['cloak','Cloak',0,1,.001,0,''],['cloakMode','Fill: 0 background · 1 shifted copy',0,1,1,0,''],['cloakX','Fill offset across',-.5,.5,.001,0,''],['cloakY','Fill offset up / down',-.5,.5,.001,0,'']]],
  ['Selection','How clicked areas are found and blended.',[['wandTol','Wand tolerance',0,1,.001,.14,''],['maskFeather','Feather',0,30,.5,3,'px'],['maskInvert','Invert selection',0,1,1,0,''],['trackFollow','Follow in video',0,1,1,1,''],['trackReach','Follow reach',0,1,.001,.35,'']]]],
  parts:[['Split','How the picture is divided.',[['partSpread','Keep parts together',0,3,.01,.2,'']]]],
  hidden:[['','',[['keyR','',0,1,.001,1,''],['keyG','',0,1,.001,0,''],['keyB','',0,1,.001,0,'']]]]
 };
-const maskKeys=['cloak','cloakMode','cloakX','cloakY','keyMode','keyLow','keyHigh','keyTol','keySoft','wandTol','maskFeather','maskInvert','trackFollow','trackReach','keyR','keyG','keyB'];
+const maskKeys=['cloak','cloakMode','cloakX','cloakY','keyMode','keyLow','keyHigh','keyTol','keySoft','lineWidth','lineSens','wandTol','maskFeather','maskInvert','trackFollow','trackReach','keyR','keyG','keyB'];
 // Tube types. Mask pitch follows published figures where they exist: a 20-inch PVM (0.25 to 0.31 mm stripe pitch, 800 TV lines) has
 // roughly 415 to 515 RGB triads across the screen, which is about 3 px per triad on the 1440 px wide 4:3 picture; consumer sets
 // resolve around 300 TV lines, so their triads are nearly twice as wide. The rest is the general character of each kind of set.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0 — lines key
+
+- **Mask → Key → 3 · lines**: the effect lands only on the drawn lines of the picture, such as the black outlines in a cartoon. Large flat areas are left alone. Controls: widest line, sensitivity. Works on video.
+
 ## 1.8.1 — look names and thumbnails
 
 - Looks renamed so none borrows another tool's name: Analog error → **Vanish**, Raster weave → **Line loom**, Rainbow error → **Oil slick**, FM lines → **Contour wire**, Iridescent → **Heat bloom**, Transmitter → **Green print**.
