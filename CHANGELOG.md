@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1 — look names and thumbnails
+
+- Looks renamed so none borrows another tool's name: Analog error → **Vanish**, Raster weave → **Line loom**, Rainbow error → **Oil slick**, FM lines → **Contour wire**, Iridescent → **Heat bloom**, Transmitter → **Green print**.
+- The six newest looks now use the same test-pattern thumbnail as the rest.
+
 ## 1.8.0 — self-oscillation and five looks
 
 Based on how bent video enhancers actually misbehave: the sharpness circuit breaks into oscillation near the colour carrier, and the receiver decodes that tone as colour.
