@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 — loading indicator
+
+- The loading indicator is the RGB triad: a red, green and blue phosphor stripe lighting in turn.
+
 ## 1.5.0 — messages in the top bar, loading indicator
 
 - Messages now appear small in the top bar, between FAULT and the keys, instead of over the picture.

@@ -78,14 +78,18 @@ body.sheet-on #sheet{height:var(--sheet,50dvh)}
 #toast .busy{display:none;flex:none}
 #toast.loading .busy{display:block}
 #toast.loading .msg{color:var(--text)}
-/* loading indicator (placeholder style until one is chosen): runs on the compositor, so it keeps turning while the page works */
-.busy{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--keyline);border-top-color:var(--accent);animation:busyturn .8s linear infinite;will-change:transform}
-@keyframes busyturn{to{transform:rotate(360deg)}}
+/* loading indicator: a red, green and blue phosphor stripe lighting in turn. It animates opacity only, which the
+   browser runs off the main thread, so it keeps moving while the page is busy. */
+#toast.loading .busy{display:flex}
+.busy{gap:1.5px;align-items:center;height:11px}
+.busy b{width:3px;height:11px;border-radius:1px;opacity:.18;animation:busytri 1.05s steps(1) infinite;will-change:opacity}
+.busy b:nth-child(1){background:#ff3b30}.busy b:nth-child(2){background:var(--accent);animation-delay:.35s}.busy b:nth-child(3){background:#3a7bff;animation-delay:.7s}
+@keyframes busytri{0%{opacity:1}33%{opacity:.18}}
 @media(max-width:700px){#toast{font-size:8px;margin-left:4px}}
 </style></head>
 <body data-ui="dark">
 <header>
- <div class="header-left"><div class="brandbox"><span class="brand">FAULT</span><span class="brand-ver">v1.5.0</span></div><div class="status"><span><i class="led"></i>live</span><span class="rec-status"><i class="led off"></i>rec</span></div><div id="toast" role="status" aria-live="polite"><i class="busy" aria-hidden="true"></i><span class="msg"></span></div></div>
+ <div class="header-left"><div class="brandbox"><span class="brand">FAULT</span><span class="brand-ver">v1.5.1</span></div><div class="status"><span><i class="led"></i>live</span><span class="rec-status"><i class="led off"></i>rec</span></div><div id="toast" role="status" aria-live="polite"><i class="busy" aria-hidden="true"><b></b><b></b><b></b></i><span class="msg"></span></div></div>
  <div class="transport"><button class="primary open-key" id="loadA">open image / video</button><button id="camera" class="camera-key" aria-pressed="false" title="Use your camera as the source">live cam</button><button id="record" class="record-key" title="Record: saves a picture, or records a video from start to end"><span class="rec-dot"></span>record</button></div>
  <div class="header-right"><button id="help" title="How to use FAULT">guide</button><button id="fullscreen" class="icon-key" title="Fullscreen output" aria-label="Fullscreen output">⛶</button><button id="theme" class="icon-key" title="Light / dark" aria-label="Switch to light theme">◐</button></div>
 </header>
