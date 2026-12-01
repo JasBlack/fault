@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 — messages in the top bar, loading indicator
+
+- Messages now appear small in the top bar, between FAULT and the keys, instead of over the picture.
+- While FAULT is busy (loading the subject finder or smart select, selecting, starting the live cam, opening a file, switching to HD, finishing an MP4) the message shows a turning indicator until it is done. The indicator keeps moving even while the page is working hard. Its final design is still to be chosen (see design/loading-options.html).
+
 ## 1.4.0 — looks remember, subject finder
 
 - **Looks remember your changes** for the visit: change a look, switch to another and back, and it is as you dialled it in. An edited look shows a purple dot after its name. **Reset** (top of the console, or *reset this look* under the looks on phones) puts the current look back to its own settings. A fresh visit starts every look at its defaults.
