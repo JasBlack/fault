@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0
+
+- New look **Ember**: a hot orange plate, from a patch made by editing Acid plate.
+
 ## 1.10.2
 
 - **Star dust** is now a soft point cloud: round points at scattered places in three depths that crowd and brighten with the picture, twinkle and drift, in place of square cells.
