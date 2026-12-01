@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1
+
+- **Line loom** defaults: oscillator 0.49, 101 lines.
+
 ## 1.10.0 — screen stage and two looks
 
 - **Screen** (display tab): brightness becomes scattered dots that crowd together where the picture is bright, or groups of vertical lines, before the signal is made. Controls: Screen, Cell size, Pattern.
