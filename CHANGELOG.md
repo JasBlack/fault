@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.1
+
+- **Contour wire** defaults: 260 lines, slant −0.58, no wave, picture bends lines 0.5, hard edges 0.8, roll 1.
+
 ## 1.9.0 — lines key
 
 - **Mask → Key → 3 · lines**: the effect lands only on the drawn lines of the picture, such as the black outlines in a cartoon. Large flat areas are left alone. Controls: widest line, sensitivity. Works on video.
