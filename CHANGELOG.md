@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.0 — multi-look blend
+
+- Looks are now toggled: click one to turn it on, click it again to turn it off. With two to four on, a blend bar appears under the grid; drag its dividers to set how much of each look goes into the mix. Switch-type settings follow the heaviest look. This replaces the 1.12.0 "blend with" slider. Double-click a look to switch straight to it alone.
+
 ## 1.12.0 — blend, crawl
 
 - **Blend** (under the looks): choose a second look and drag the slider to morph every setting from the current look toward it. Switch-type settings change over at the halfway point. Picking a look sets the blend back to 0.
