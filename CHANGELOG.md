@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0 — self-oscillation and five looks
+
+Based on how bent video enhancers actually misbehave: the sharpness circuit breaks into oscillation near the colour carrier, and the receiver decodes that tone as colour.
+
+- **Self-oscillation** (bend tab): adds the oscillation to the signal before the receiver. Its pitch follows Frequency: at 1.00 it tints, slightly off it makes faint vertical colour bars. Controls: Oscillation, Line step, Picture pulls colour, Only above brightness, Only below brightness.
+- **Oscillator → Lines only** (display tab): shows only the oscillator's lines, lit by the picture, on black.
+- **Hue from brightness → Only below brightness**, and Hue range now reaches 8.
+- Five looks: **Blue bend**, **Rainbow error**, **FM lines**, **Iridescent** and **Transmitter**. Melt colour, Blue weave and Magenta weave are removed.
+- Phone: the looks grid is six across so all 22 fit.
+
 ## 1.7.0 — analog signal path
 
 The 1.6.0 signal errors (jitter, dashes, fringes, ripple, break bands) and their five looks are removed: they were drawn over the picture and looked digital. Everything below is written into the video signal instead, so the receiver band-limits it and turns its fine detail into colour, as real gear does.

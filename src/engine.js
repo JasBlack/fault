@@ -60,7 +60,7 @@ vec3 yiq(vec3 c){return vec3(dot(c,vec3(.299,.587,.114)),dot(c,vec3(.596,-.274,-
 vec3 rgb(vec3 c){return vec3(c.x+.956*c.y+.621*c.z,c.x-.272*c.y-.647*c.z,c.x-1.106*c.y+1.703*c.z);}
 `;
     this.encode=this.program(pre+`
-uniform sampler2D a,b,paint,plate;uniform float mixB,mixDrift,sourceGain,cloak,cloakX,cloakY,cloakMode,oscAmt,oscLines,oscSlant,oscBend,oscHard,oscDrift,oscWave,hueAmt,hueSpread,huePhase,snow,hum;
+uniform sampler2D a,b,paint,plate;uniform float mixB,mixDrift,sourceGain,cloak,cloakX,cloakY,cloakMode,oscAmt,oscLines,oscSlant,oscBend,oscHard,oscDrift,oscWave,oscSolo,hueTop,hueAmt,hueSpread,huePhase,snow,hum;
 uniform vec2 fitA,fitB;
 vec3 picture(sampler2D s,vec2 p,vec2 fit){p=(p-.5)/fit+.5;if(any(lessThan(p,vec2(0)))||any(greaterThan(p,vec2(1))))return vec3(0);return texture(s,p).rgb;}
 // What to show where the subject was. Background mode uses the remembered background (what was there on earlier
@@ -90,11 +90,15 @@ float encodeSignal(sampler2D s,vec2 p,vec2 fit,float own){
  if(own>.5){float yl=clamp(c.x,0.,1.2);
   // Colouriser, the analogue way: brightness turns the phase of the colour carrier, so hue sweeps smoothly
   // round the wheel from dark to bright. Black stays black.
-  if(hueAmt>0.){float ang=6.2832*(huePhase+hueSpread*yl);c.yz=mix(c.yz,.5*vec2(cos(ang),sin(ang))*smoothstep(.02,.2,yl),hueAmt);}
+  if(hueAmt>0.){float ang=6.2832*(huePhase+hueSpread*yl);c.yz=mix(c.yz,.5*vec2(cos(ang),sin(ang))*smoothstep(.02,.2,yl),hueAmt*(1.-smoothstep(hueTop,hueTop+.15,yl)));}
   // Video oscillator: a wave locked to the raster. The picture's brightness pushes its phase, so the lines bend
   // round shapes. It is written into the signal itself, so the decoder blurs it and turns its fine parts to colour.
   if(oscAmt>0.){float wander=1.+.012*sin(time*.37)+.007*sin(time*.91+1.3),ph=6.2832*(ip.y*oscLines*wander+ip.x*oscSlant*oscLines*.5+oscBend*yl*2.5+time*oscDrift*.8+oscWave*.45*sin(6.2832*(ip.x*(7.+oscLines*.12)+ip.y*1.7+time*.11))),w=.5+.5*sin(ph);
-   w=clamp((w-.5)*(1.+oscHard*7.)+.5,0.,1.);c.x=mix(c.x,w*(.3+.8*c.x),oscAmt);c.yz*=mix(1.,.55+.45*w,oscAmt);}}
+   w=clamp((w-.5-.22*oscSolo)*(1.+oscHard*7.)+.5,0.,1.);
+   // Lines only: the picture is not shown at all. Its brightness sets how bright each line is and where it sits,
+   // so a face becomes a stack of glowing contour lines on black (frequency-modulation scan).
+   float pict=mix(w*(.3+.8*c.x),w*smoothstep(.06,.55,yl)*1.05,oscSolo);
+   c.x=mix(c.x,pict,oscAmt);c.yz*=mix(1.,mix(.55+.45*w,w,oscSolo),oscAmt);}}
  return .075+.85*c.x+.45*(c.y*cos(carrier(p))+c.z*sin(carrier(p)));
 }
 float white(vec2 p,float t){return fract(sin(dot(p,vec2(12.9898,78.233))+t*37.1)*43758.5453)-.5;}
@@ -103,7 +107,7 @@ void main(){float first=encodeSignal(a,uv,fitA,1.);
  // hum as a soft bar that climbs the screen.
  if(uv.x>.12){vec2 cell=floor(uv*vec2(SW,SH));float fr=floor(time*50.);first+=snow*.28*(white(cell,fr)+.6*white(floor(cell*vec2(.25,1.)),fr+7.))+hum*.07*sin(6.2832*(uv.y*1.2-time*.21));}vec2 p=uv+vec2(mixDrift*.009*time,.012*sin(time*.23));float other=encodeSignal(b,p,fitB,0.);frag=vec4(mix(first,first*.7+other*.9,mixB),0,0,1);}`);
     this.bend=this.program(pre+`
-uniform sampler2D raw,previous;uniform float frequency,resonance,drive,fold,threshold,windowWidth,feedback,delay,secondary,safety,relief,reliefGain,droop,flatten;
+uniform sampler2D raw,previous;uniform float frequency,resonance,drive,fold,threshold,windowWidth,feedback,delay,secondary,safety,relief,reliefGain,droop,flatten,selfOsc,selfStep,selfFM,selfLo,selfHi;
 float signalAt(float x,float y){return texture(raw,vec2(clamp(x,0.,1.),clamp(y,0.,1.))).r;}
 float signal(float x){return signalAt(x,uv.y);}
 // Luma estimate: two samples half a carrier cycle apart cancel the colour carrier.
@@ -133,6 +137,14 @@ void main(){
  v=mix(v,sin(v*PI*1.7)*.7+.25,fold*gate);
  float old=texture(previous,vec2(clamp(uv.x-delay/SW,0.,1.),uv.y)).r;
  v+=feedback*(old-signal(uv.x))*.96;
+ // Self-oscillation: a bent sharpness circuit breaks into oscillation near the colour carrier. The receiver reads
+ // anything near the carrier as colour, so the oscillation shows as rainbow herringbone; a little off the carrier it
+ // becomes vertical colour bars, and because brightness pulls its phase, the colours follow the picture's contours.
+ // It free-runs from line to line (selfStep) and is squeezed out wherever the amplifier is already at its rails.
+ if(selfOsc>0.&&uv.x>.12){float yl=lumaAt(uv.x,uv.y),line=floor(uv.y*SH);
+  float ph=6.2832*(frequency*CYC*uv.x+line*selfStep+selfFM*8.*yl+time*.07);
+  float gate=smoothstep(selfLo-.06,selfLo+.06,yl)*(1.-smoothstep(selfHi-.06,selfHi+.06,yl));if(selfLo<=0.)gate=1.-smoothstep(selfHi-.06,selfHi+.06,yl);if(selfHi>=1.)gate=selfLo<=0.?1.:smoothstep(selfLo-.06,selfLo+.06,yl);
+  v+=selfOsc*.42*gate*sin(ph)*(1.-smoothstep(.62,1.,abs(v-.45)*1.6));}
  // Rails: an amplifier compresses toward its supply rails; it does not clip flat.
  v=v>1.?1.+tanh((v-1.)*.8)*.9:v<-.45?-.45+tanh((v+.45)*.8)*.9:v;
  if(uv.x<.12)v=mix(v,s,safety);
