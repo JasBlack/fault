@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.2
+
+- **Star dust** is now a soft point cloud: round points at scattered places in three depths that crowd and brighten with the picture, twinkle and drift, in place of square cells.
+- Looks reordered so the stronger new ones (Blue bend, Contour wire, Star dust, Oil slick, Line loom, Acid plate) sit near the top.
+
 ## 1.10.1
 
 - **Line loom** defaults: oscillator 0.49, 101 lines.

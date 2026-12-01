@@ -96,8 +96,14 @@ float encodeSignal(sampler2D s,vec2 p,vec2 fit,float own){
  vec3 c=yiq(clamp(pic*sourceGain,0.,2.));
  if(own>.5){float yl=clamp(c.x,0.,1.2);
   // Screen: brightness becomes the density of dots, or the width of vertical line groups, before the signal is made.
-  if(dith>0.){vec2 g=floor(vec2(ip.x*1.7778,ip.y)*540./dithSize);float t=dithMode<.5?hash(g.x*.731+g.y*57.31+3.):(mod(g.x+2.*mod(floor(g.y/3.),2.),4.)+.5)/4.;
-   float d=step(t,pow(clamp(yl,0.,1.),.8)*1.02-.01);c.x=mix(c.x,d*(.35+.65*yl),dith);c.yz*=mix(1.,d,dith);yl=clamp(c.x,0.,1.2);}
+  if(dith>0.){float d=0.,dens=pow(clamp(yl,0.,1.),.8);
+   if(dithMode<.5){ // point cloud: soft round points at scattered places, three depths, crowding and brightening with the picture; they twinkle and drift a little
+    for(int L=0;L<3;L++){float sc=540./dithSize/(1.+float(L)*.7);vec2 q=vec2(ip.x*1.7778,ip.y)*sc+float(L)*17.3,g=floor(q);float n=g.x*.731+g.y*57.31+float(L)*9.1,h=hash(n),h2=hash(n+3.7),h3=hash(n+8.3);
+     vec2 ctr=vec2(.3+.4*h2,.3+.4*h3)+.07*vec2(sin(time*(.3+h)+h2*6.28),cos(time*(.25+h3)+h*6.28));float r=.1+.16*h3*dens+.05*float(L);
+     float lit=smoothstep(h*.92-.06,h*.92+.06,dens*1.05-.02);d+=lit*smoothstep(r,r*.25,length(q-g-ctr))*(.55+.45*sin(time*(.8+2.*h2)+h*6.28))*(1.-.22*float(L));}
+    d=min(d*(1.1+1.5*dens),1.3);c.x=mix(c.x,d,dith);c.yz*=mix(1.,min(d,1.),dith);}
+   else{vec2 g=floor(vec2(ip.x*1.7778,ip.y)*540./dithSize);float t=(mod(g.x+2.*mod(floor(g.y/3.),2.),4.)+.5)/4.;d=step(t,dens*1.02-.01);c.x=mix(c.x,d*(.35+.65*yl),dith);c.yz*=mix(1.,d,dith);}
+   yl=clamp(c.x,0.,1.2);}
   // Colouriser, the analogue way: brightness turns the phase of the colour carrier, so hue sweeps smoothly
   // round the wheel from dark to bright. Black stays black.
   if(hueAmt>0.){float ang=6.2832*(huePhase+hueSpread*yl);c.yz=mix(c.yz,.5*vec2(cos(ang),sin(ang))*smoothstep(.02,.2,yl),hueAmt*(1.-smoothstep(hueTop,hueTop+.15,yl)));}
