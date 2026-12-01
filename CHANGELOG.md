@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.0 — screen stage and two looks
+
+- **Screen** (display tab): brightness becomes scattered dots that crowd together where the picture is bright, or groups of vertical lines, before the signal is made. Controls: Screen, Cell size, Pattern.
+- Two looks: **Acid plate** (the picture driven into flat fields of hard colour, after the pink and green tube photos) and **Star dust** (a glowing cloud of cyan dots).
+
 ## 1.9.1
 
 - **Contour wire** defaults: 260 lines, slant −0.58, no wave, picture bends lines 0.5, hard edges 0.8, roll 1.

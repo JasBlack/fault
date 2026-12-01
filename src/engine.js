@@ -67,7 +67,7 @@ vec3 yiq(vec3 c){return vec3(dot(c,vec3(.299,.587,.114)),dot(c,vec3(.596,-.274,-
 vec3 rgb(vec3 c){return vec3(c.x+.956*c.y+.621*c.z,c.x-.272*c.y-.647*c.z,c.x-1.106*c.y+1.703*c.z);}
 `;
     this.encode=this.program(pre+`
-uniform sampler2D a,b,paint,plate;uniform float mixB,mixDrift,sourceGain,cloak,cloakX,cloakY,cloakMode,oscAmt,oscLines,oscSlant,oscBend,oscHard,oscDrift,oscWave,oscSolo,hueTop,hueAmt,hueSpread,huePhase,snow,hum;
+uniform sampler2D a,b,paint,plate;uniform float mixB,mixDrift,sourceGain,cloak,cloakX,cloakY,cloakMode,oscAmt,oscLines,oscSlant,oscBend,oscHard,oscDrift,oscWave,oscSolo,hueTop,hueAmt,hueSpread,huePhase,snow,hum,dith,dithSize,dithMode;
 uniform vec2 fitA,fitB;
 vec3 picture(sampler2D s,vec2 p,vec2 fit){p=(p-.5)/fit+.5;if(any(lessThan(p,vec2(0)))||any(greaterThan(p,vec2(1))))return vec3(0);return texture(s,p).rgb;}
 // What to show where the subject was. Background mode uses the remembered background (what was there on earlier
@@ -95,6 +95,9 @@ float encodeSignal(sampler2D s,vec2 p,vec2 fit,float own){
  if(own>.5&&cloak>0.&&(maskPaint>.5||keyMode>.5)){float m=cloak*selection(s,paint,fit,ip);if(m>0.)pic=mix(pic,cloakFill(s,ip,fit),m);}
  vec3 c=yiq(clamp(pic*sourceGain,0.,2.));
  if(own>.5){float yl=clamp(c.x,0.,1.2);
+  // Screen: brightness becomes the density of dots, or the width of vertical line groups, before the signal is made.
+  if(dith>0.){vec2 g=floor(vec2(ip.x*1.7778,ip.y)*540./dithSize);float t=dithMode<.5?hash(g.x*.731+g.y*57.31+3.):(mod(g.x+2.*mod(floor(g.y/3.),2.),4.)+.5)/4.;
+   float d=step(t,pow(clamp(yl,0.,1.),.8)*1.02-.01);c.x=mix(c.x,d*(.35+.65*yl),dith);c.yz*=mix(1.,d,dith);yl=clamp(c.x,0.,1.2);}
   // Colouriser, the analogue way: brightness turns the phase of the colour carrier, so hue sweeps smoothly
   // round the wheel from dark to bright. Black stays black.
   if(hueAmt>0.){float ang=6.2832*(huePhase+hueSpread*yl);c.yz=mix(c.yz,.5*vec2(cos(ang),sin(ang))*smoothstep(.02,.2,yl),hueAmt*(1.-smoothstep(hueTop,hueTop+.15,yl)));}
