@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.6.0 — signal errors and five looks from real sets
+
+Built from 8 screen recordings and 11 photos of bent Sony Trinitron sets (the behind-the-scenes clips and out-of-focus moments were left out).
+
+- **Signal errors** (break tab), all crisp and changing frame by frame, never a smooth wobble:
+  - *Line jitter*: groups of lines jump sideways for a frame, so edges tear into steps.
+  - *Edge dashes*: beside bright outlines the picture drops out into short rounded white capsules that flicker on and off.
+  - *Rainbow fringes*: edges pick up beaded red, magenta and green colour that steps with the carrier.
+  - *Zigzag ripple*: fine horizontal zigzag lines across flat colour, the carrier beating against the line rate.
+  - *Break bands*: now and then a strip of the picture loses its lines and shows bare vertical bars.
+- *Mono phosphor* gains an ice-blue cast.
+- Five new looks, on a crisp fine-stripe Trinitron: **Outline dash**, **Blue ripple**, **Magenta ripple**, **Splash fringe** and **Silver bands**. There are 20 looks; on phones they fill four rows.
+
 ## 1.5.1 — loading indicator
 
 - The loading indicator is the RGB triad: a red, green and blue phosphor stripe lighting in turn.

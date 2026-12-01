@@ -144,7 +144,7 @@ void main(){
 }`);
     this.decode=this.program(pre+`
 uniform sampler2D signal,locks,a;uniform vec2 fitA;
-uniform float tear,roll,tint,saturation,detail,sourceGain,mixB,leak,smear,streak,relief,comb;
+uniform float tear,roll,tint,saturation,detail,sourceGain,mixB,leak,smear,streak,relief,comb,jitter,dashes,fringe,ripple,bands;
 float sampleSignal(vec2 p){return texture(signal,vec2(clamp(p.x,.12,.999),fract(p.y))).r;}
 float sourceLuma(vec2 p){p=(p-.5)/fitA+.5;if(any(lessThan(p,vec2(0)))||any(greaterThan(p,vec2(1))))return 0.;return dot(texture(a,p).rgb,vec3(.299,.587,.114))*sourceGain;}
 void main(){
@@ -152,12 +152,22 @@ void main(){
  float y=(floor(yf*SH)+.5)/SH;float shift=texture(locks,vec2(.5,y)).r;
  float wobble=sin(y*23.+time*1.7)*.5+sin(y*91.-time*2.3)*.22;
  vec2 p=vec2(.12+uv.x*.88+shift+tear*.045*wobble,y);
+ // Signal errors, as seen on real bent sets: crisp and frame by frame, never a smooth wave.
+ float fr=floor(time*24.),line=floor(y*SH);
+ // Jitter: small groups of lines jump sideways for a frame, which gives edges their jagged, torn look.
+ if(jitter>0.){float g=floor(line/(4.+floor(hash(fr*.37+floor(line/24.))*9.)));if(hash(g*1.13+fr*7.31)<jitter*.45)p.x+=(hash(g*3.7+fr)-.5)*jitter*.03;}
+ // Break bands: now and then a strip of the picture loses its lines and shows the bare signal as vertical bars.
+ float band=0.;if(bands>0.){float w=floor(time*1.6),c0=hash(w*2.1),h0=.02+.07*hash(w*5.3);
+  if(hash(w*9.7)<bands)band=smoothstep(h0,h0*.6,abs(yf-c0));}
  float lum=0.,ii=0.,qq=0.,norm=0.;
  for(int k=-12;k<=12;k++){
   float n=float(k);vec2 q=p+vec2(n/SW,0);float w=exp(-n*n/28.);float s=sampleSignal(q);float phase=carrier(vec2(q.x,y))+tint;
   lum+=s*w;ii+=s*cos(phase)*w;qq+=s*sin(phase)*w;norm+=w;
  }
  lum/=norm;float cn=norm;
+ // Edge strength along the line (used by dashes and fringes).
+ float lr=0.,ll=0.;for(int k=1;k<=3;k++){lr+=sampleSignal(p+vec2(float(k)*2./SW,0));ll+=sampleSignal(p-vec2(float(k)*2./SW,0));}
+ float edge=clamp(abs(lr-ll)/3.*2.2,0.,1.);
  // Comb filter: fine brightness detail lands on the colour carrier and decodes as false colour. The carrier flips
  // phase on the next line while the detail does not, so averaging the two lines cancels it and keeps real colour.
  if(comb>0.){float i2=0.,q2=0.;for(int k=-12;k<=12;k++){float n=float(k);vec2 q=vec2(p.x+n/SW,y+1./SH);float w=exp(-n*n/28.),s=sampleSignal(q),phase=carrier(q)+tint;i2+=s*cos(phase)*w;q2+=s*sin(phase)*w;}
@@ -175,7 +185,21 @@ void main(){
   wave=mix(wave,clamp(wave*2.4,-1.,1.),disorder);lum+=leak*(.03+.13*clamp(lum,0.,1.))*wave*texturePatch(p);}
  // Line streaks: with no black-level clamp, a line carrying more signal sits darker across its whole width.
  lum-=streak*(texture(locks,vec2(.5,y)).g-.5)*.9;
+ // Ripple: fine horizontal zigzag lines across flat areas, the carrier beating against the line rate.
+ if(ripple>0.){float zx=abs(fract(p.x*SW/16.)-.5)*2.,ph=line/5.5+zx*1.1+time*.6,r=cos(6.2832*ph);
+  lum+=ripple*(.03+.15*clamp(lum,0.,1.))*r;ii+=ripple*.05*cn*r*cos(ph*2.1);qq+=ripple*.05*cn*r*sin(ph*2.1);}
+ // Dashes: along edges the picture drops out into short bright horizontal capsules that flicker frame to frame.
+ if(dashes>0.){float rh=7.,row=floor(line/rh),v=fract(line/rh)-.5,L=26.+40.*hash(row*.71+fr*.13),seg=floor((p.x*SW+hash(row*3.3)*L)/L);
+  // only beside bright outlines: the brightest sample around this capsule must be bright and next to a step
+  float near=0.,bright=0.;for(int k=0;k<5;k++){vec2 q=vec2((seg+float(k)*.25-.1)*L/SW,(row*rh+rh*.5)/SH);float a=sampleSignal(q-vec2(3./SW,0)),b=sampleSignal(q+vec2(3./SW,0));near=max(near,abs(a-b));bright=max(bright,max(a,b));}
+  float on=step(hash(seg*1.7+row*3.1+fr*11.3),dashes*.38)*step(.14,near)*step(.62,bright);
+  float u=fract((p.x*SW+hash(row*3.3)*L)/L),dxp=max(abs(u-.5)*L*.94-(L*.47-rh*.94),0.),dyp=abs(v)*rh*1.875,cap=1.-smoothstep(rh*.82,rh*.98,length(vec2(dxp,dyp))*1.08);
+  lum=mix(lum,1.18,on*cap);ii*=1.-on*cap*.85;qq*=1.-on*cap*.85;edge=max(edge,on*(1.-cap)*cap*4.);}
+ // Break band: bare signal as vertical bars, with a bright rail at its top.
+ if(band>0.){float bar=step(.5,fract(p.x*SW/(5.+3.*hash(floor(time*1.6)))));lum=mix(lum,.25+.6*bar+.15*sampleSignal(p+vec2(.1,0)),band);ii=mix(ii,0.,band*.6);qq=mix(qq,0.,band*.6);}
  vec3 c=vec3((lum-.075)/.85,ii/cn*2./.45*saturation,qq/cn*2./.45*saturation);
+ // Fringes: edges pick up beaded rainbow colour (red, magenta, green) that steps with the carrier.
+ if(fringe>0.){float bead=step(0.,cos(p.x*SW*.9+line*1.7)),hp=carrier(p)*.5+line*.37+fr*.9;c.yz+=fringe*edge*bead*.42*vec2(cos(hp),sin(hp));}
  // Restore only source luminance detail, aligned to the receiver's warped coordinates.
  // This is an artistic HD path; it deliberately exceeds composite bandwidth.
  vec2 sp=vec2((p.x-.12)/.88,yf),dx=vec2(4./SW,0),dy=vec2(0,2./SH);
@@ -320,8 +344,8 @@ vec3 cathode(vec2 g,vec2 tube,vec2 tuv,vec2 pixel){
  light=mix(mat3(.9395,.0178,-.0016,.0502,.9658,-.0044,.0103,.0164,1.0060)*light,mat3(.7749,.0147,-.0013,.0508,.9774,-.0044,.0137,.0219,1.3408)*light/1.15,cool);
  // Aperture-grille tubes steady their wires with one or two fine damper wires, which cast faint horizontal shadows.
  if(mask>.5&&mask<1.5&&cylinder>.5){float w=1.2/outputSize.y;light*=1.-.16*(smoothstep(w,0.,abs(tuv.y-.3333))+smoothstep(w,0.,abs(tuv.y-.6667)));}
- // Monochrome tubes: P4 cool white, P1 green (terminals, scopes) or P3 amber. Each tint keeps the same luminance.
- vec3 tint=monoTint<.5?vec3(.84,.97,1.12):monoTint<1.5?vec3(.25,1.06,.38):vec3(1.55,.86,.18);light=mix(light,y*tint/dot(tint,vec3(.2126,.7152,.0722)),mono);
+ // Monochrome tubes: P4 cool white, P1 green (terminals, scopes), P3 amber, or an ice-blue cast. Each tint keeps the same luminance.
+ vec3 tint=monoTint<.5?vec3(.84,.97,1.12):monoTint<1.5?vec3(.25,1.06,.38):monoTint<2.5?vec3(1.55,.86,.18):vec3(.18,.62,2.3);light=mix(light,y*tint/dot(tint,vec3(.2126,.7152,.0722)),mono);
  // Glass: the unlit screen is grey, not black, and reflects a little of the room.
  light+=glass*(vec3(.006,.0065,.008)+.012*smoothstep(1.2,-.6,g.x+g.y*1.3)*vec3(.9,.95,1.));
  light*=1.-vignette*.6*pow(clamp(dot(g,g)*.5,0.,1.),1.6);
