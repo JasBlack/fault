@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0 — analog signal path
+
+The 1.6.0 signal errors (jitter, dashes, fringes, ripple, break bands) and their five looks are removed: they were drawn over the picture and looked digital. Everything below is written into the video signal instead, so the receiver band-limits it and turns its fine detail into colour, as real gear does.
+
+- **Oscillator** (display tab): a wave locked to the screen. The picture's brightness pushes its phase, so its lines swell and bend round shapes. Controls: Oscillator, Lines, Slant, Wave, Picture bends lines, Hard edges, Roll. Its frequency wanders very slightly, like a free-running oscillator.
+- **Hue from brightness** (display tab): the analogue colouriser. Brightness turns the colour carrier's phase, so hue sweeps smoothly from dark to bright with no steps.
+- **Analog signal** (break tab): Noise (grain plus colour speckle), Hum bar, Ringing (edges overshoot and ring to the right), Ghost, Chroma delay, Line jitter (each line a hair early or late) and Tape (the bottom lines slip and fill with noise).
+- Amplifier stages now compress toward their rails instead of clipping flat.
+- Five replacement looks: **Raster weave**, **Melt colour**, **Blue weave**, **Magenta weave** and **Tape mono**.
+
 ## 1.6.0 — signal errors and five looks from real sets
 
 Built from 8 screen recordings and 11 photos of bent Sony Trinitron sets (the behind-the-scenes clips and out-of-focus moments were left out).

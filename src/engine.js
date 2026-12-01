@@ -60,7 +60,7 @@ vec3 yiq(vec3 c){return vec3(dot(c,vec3(.299,.587,.114)),dot(c,vec3(.596,-.274,-
 vec3 rgb(vec3 c){return vec3(c.x+.956*c.y+.621*c.z,c.x-.272*c.y-.647*c.z,c.x-1.106*c.y+1.703*c.z);}
 `;
     this.encode=this.program(pre+`
-uniform sampler2D a,b,paint,plate;uniform float mixB,mixDrift,sourceGain,cloak,cloakX,cloakY,cloakMode;
+uniform sampler2D a,b,paint,plate;uniform float mixB,mixDrift,sourceGain,cloak,cloakX,cloakY,cloakMode,oscAmt,oscLines,oscSlant,oscBend,oscHard,oscDrift,oscWave,hueAmt,hueSpread,huePhase,snow,hum;
 uniform vec2 fitA,fitB;
 vec3 picture(sampler2D s,vec2 p,vec2 fit){p=(p-.5)/fit+.5;if(any(lessThan(p,vec2(0)))||any(greaterThan(p,vec2(1))))return vec3(0);return texture(s,p).rgb;}
 // What to show where the subject was. Background mode uses the remembered background (what was there on earlier
@@ -87,9 +87,21 @@ float encodeSignal(sampler2D s,vec2 p,vec2 fit,float own){
  // disappears into its background and only its outline and the signal errors give it away.
  if(own>.5&&cloak>0.&&(maskPaint>.5||keyMode>.5)){float m=cloak*selection(s,paint,fit,ip);if(m>0.)pic=mix(pic,cloakFill(s,ip,fit),m);}
  vec3 c=yiq(clamp(pic*sourceGain,0.,2.));
+ if(own>.5){float yl=clamp(c.x,0.,1.2);
+  // Colouriser, the analogue way: brightness turns the phase of the colour carrier, so hue sweeps smoothly
+  // round the wheel from dark to bright. Black stays black.
+  if(hueAmt>0.){float ang=6.2832*(huePhase+hueSpread*yl);c.yz=mix(c.yz,.5*vec2(cos(ang),sin(ang))*smoothstep(.02,.2,yl),hueAmt);}
+  // Video oscillator: a wave locked to the raster. The picture's brightness pushes its phase, so the lines bend
+  // round shapes. It is written into the signal itself, so the decoder blurs it and turns its fine parts to colour.
+  if(oscAmt>0.){float wander=1.+.012*sin(time*.37)+.007*sin(time*.91+1.3),ph=6.2832*(ip.y*oscLines*wander+ip.x*oscSlant*oscLines*.5+oscBend*yl*2.5+time*oscDrift*.8+oscWave*.45*sin(6.2832*(ip.x*(7.+oscLines*.12)+ip.y*1.7+time*.11))),w=.5+.5*sin(ph);
+   w=clamp((w-.5)*(1.+oscHard*7.)+.5,0.,1.);c.x=mix(c.x,w*(.3+.8*c.x),oscAmt);c.yz*=mix(1.,.55+.45*w,oscAmt);}}
  return .075+.85*c.x+.45*(c.y*cos(carrier(p))+c.z*sin(carrier(p)));
 }
-void main(){float first=encodeSignal(a,uv,fitA,1.);vec2 p=uv+vec2(mixDrift*.009*time,.012*sin(time*.23));float other=encodeSignal(b,p,fitB,0.);frag=vec4(mix(first,first*.7+other*.9,mixB),0,0,1);}`);
+float white(vec2 p,float t){return fract(sin(dot(p,vec2(12.9898,78.233))+t*37.1)*43758.5453)-.5;}
+void main(){float first=encodeSignal(a,uv,fitA,1.);
+ // Noise and hum are added to the signal, before the receiver: noise comes out as grain plus colour speckle,
+ // hum as a soft bar that climbs the screen.
+ if(uv.x>.12){vec2 cell=floor(uv*vec2(SW,SH));float fr=floor(time*50.);first+=snow*.28*(white(cell,fr)+.6*white(floor(cell*vec2(.25,1.)),fr+7.))+hum*.07*sin(6.2832*(uv.y*1.2-time*.21));}vec2 p=uv+vec2(mixDrift*.009*time,.012*sin(time*.23));float other=encodeSignal(b,p,fitB,0.);frag=vec4(mix(first,first*.7+other*.9,mixB),0,0,1);}`);
     this.bend=this.program(pre+`
 uniform sampler2D raw,previous;uniform float frequency,resonance,drive,fold,threshold,windowWidth,feedback,delay,secondary,safety,relief,reliefGain,droop,flatten;
 float signalAt(float x,float y){return texture(raw,vec2(clamp(x,0.,1.),clamp(y,0.,1.))).r;}
@@ -121,7 +133,8 @@ void main(){
  v=mix(v,sin(v*PI*1.7)*.7+.25,fold*gate);
  float old=texture(previous,vec2(clamp(uv.x-delay/SW,0.,1.),uv.y)).r;
  v+=feedback*(old-signal(uv.x))*.96;
- v=clamp(v,-3.,3.);
+ // Rails: an amplifier compresses toward its supply rails; it does not clip flat.
+ v=v>1.?1.+tanh((v-1.)*.8)*.9:v<-.45?-.45+tanh((v+.45)*.8)*.9:v;
  if(uv.x<.12)v=mix(v,s,safety);
  frag=vec4(v,0,0,1);
 }`);
@@ -144,7 +157,7 @@ void main(){
 }`);
     this.decode=this.program(pre+`
 uniform sampler2D signal,locks,a;uniform vec2 fitA;
-uniform float tear,roll,tint,saturation,detail,sourceGain,mixB,leak,smear,streak,relief,comb,jitter,dashes,fringe,ripple,bands;
+uniform float tear,roll,tint,saturation,detail,sourceGain,mixB,leak,smear,streak,relief,comb,snow,ring,ghost,cdelay,lineJit,tape;
 float sampleSignal(vec2 p){return texture(signal,vec2(clamp(p.x,.12,.999),fract(p.y))).r;}
 float sourceLuma(vec2 p){p=(p-.5)/fitA+.5;if(any(lessThan(p,vec2(0)))||any(greaterThan(p,vec2(1))))return 0.;return dot(texture(a,p).rgb,vec3(.299,.587,.114))*sourceGain;}
 void main(){
@@ -152,22 +165,20 @@ void main(){
  float y=(floor(yf*SH)+.5)/SH;float shift=texture(locks,vec2(.5,y)).r;
  float wobble=sin(y*23.+time*1.7)*.5+sin(y*91.-time*2.3)*.22;
  vec2 p=vec2(.12+uv.x*.88+shift+tear*.045*wobble,y);
- // Signal errors, as seen on real bent sets: crisp and frame by frame, never a smooth wave.
- float fr=floor(time*24.),line=floor(y*SH);
- // Jitter: small groups of lines jump sideways for a frame, which gives edges their jagged, torn look.
- if(jitter>0.){float g=floor(line/(4.+floor(hash(fr*.37+floor(line/24.))*9.)));if(hash(g*1.13+fr*7.31)<jitter*.45)p.x+=(hash(g*3.7+fr)-.5)*jitter*.03;}
- // Break bands: now and then a strip of the picture loses its lines and shows the bare signal as vertical bars.
- float band=0.;if(bands>0.){float w=floor(time*1.6),c0=hash(w*2.1),h0=.02+.07*hash(w*5.3);
-  if(hash(w*9.7)<bands)band=smoothstep(h0,h0*.6,abs(yf-c0));}
+ // Line jitter: every line starts a hair early or late, a different amount each field, as an unstable timebase does.
+ float jn=fract(sin(floor(y*SH)*91.7+floor(time*50.)*13.1)*43758.5453)-.5;
+ if(lineJit>0.)p.x+=lineJit*.0016*jn;
+ // Tape: at the bottom of the picture the heads switch over, so the last lines slip sideways and fill with noise.
+ float sw=tape*smoothstep(.035,.0,yf)*step(yf,.035);if(tape>0.)p.x+=sw*(.02+.03*jn)+tape*.0009*jn;
  float lum=0.,ii=0.,qq=0.,norm=0.;
  for(int k=-12;k<=12;k++){
   float n=float(k);vec2 q=p+vec2(n/SW,0);float w=exp(-n*n/28.);float s=sampleSignal(q);float phase=carrier(vec2(q.x,y))+tint;
-  lum+=s*w;ii+=s*cos(phase)*w;qq+=s*sin(phase)*w;norm+=w;
+  lum+=s*w;norm+=w;
+  // Chroma delay: the colour channel arrives late, so colour sits to the right of its shape.
+  if(cdelay>0.){vec2 qc=q-vec2(cdelay*18./SW,0);s=sampleSignal(qc);phase=carrier(vec2(qc.x,y))+tint;}
+  ii+=s*cos(phase)*w;qq+=s*sin(phase)*w;
  }
  lum/=norm;float cn=norm;
- // Edge strength along the line (used by dashes and fringes).
- float lr=0.,ll=0.;for(int k=1;k<=3;k++){lr+=sampleSignal(p+vec2(float(k)*2./SW,0));ll+=sampleSignal(p-vec2(float(k)*2./SW,0));}
- float edge=clamp(abs(lr-ll)/3.*2.2,0.,1.);
  // Comb filter: fine brightness detail lands on the colour carrier and decodes as false colour. The carrier flips
  // phase on the next line while the detail does not, so averaging the two lines cancels it and keeps real colour.
  if(comb>0.){float i2=0.,q2=0.;for(int k=-12;k<=12;k++){float n=float(k);vec2 q=vec2(p.x+n/SW,y+1./SH);float w=exp(-n*n/28.),s=sampleSignal(q),phase=carrier(q)+tint;i2+=s*cos(phase)*w;q2+=s*sin(phase)*w;}
@@ -185,21 +196,14 @@ void main(){
   wave=mix(wave,clamp(wave*2.4,-1.,1.),disorder);lum+=leak*(.03+.13*clamp(lum,0.,1.))*wave*texturePatch(p);}
  // Line streaks: with no black-level clamp, a line carrying more signal sits darker across its whole width.
  lum-=streak*(texture(locks,vec2(.5,y)).g-.5)*.9;
- // Ripple: fine horizontal zigzag lines across flat areas, the carrier beating against the line rate.
- if(ripple>0.){float zx=abs(fract(p.x*SW/16.)-.5)*2.,ph=line/5.5+zx*1.1+time*.6,r=cos(6.2832*ph);
-  lum+=ripple*(.03+.15*clamp(lum,0.,1.))*r;ii+=ripple*.05*cn*r*cos(ph*2.1);qq+=ripple*.05*cn*r*sin(ph*2.1);}
- // Dashes: along edges the picture drops out into short bright horizontal capsules that flicker frame to frame.
- if(dashes>0.){float rh=7.,row=floor(line/rh),v=fract(line/rh)-.5,L=26.+40.*hash(row*.71+fr*.13),seg=floor((p.x*SW+hash(row*3.3)*L)/L);
-  // only beside bright outlines: the brightest sample around this capsule must be bright and next to a step
-  float near=0.,bright=0.;for(int k=0;k<5;k++){vec2 q=vec2((seg+float(k)*.25-.1)*L/SW,(row*rh+rh*.5)/SH);float a=sampleSignal(q-vec2(3./SW,0)),b=sampleSignal(q+vec2(3./SW,0));near=max(near,abs(a-b));bright=max(bright,max(a,b));}
-  float on=step(hash(seg*1.7+row*3.1+fr*11.3),dashes*.38)*step(.14,near)*step(.62,bright);
-  float u=fract((p.x*SW+hash(row*3.3)*L)/L),dxp=max(abs(u-.5)*L*.94-(L*.47-rh*.94),0.),dyp=abs(v)*rh*1.875,cap=1.-smoothstep(rh*.82,rh*.98,length(vec2(dxp,dyp))*1.08);
-  lum=mix(lum,1.18,on*cap);ii*=1.-on*cap*.85;qq*=1.-on*cap*.85;edge=max(edge,on*(1.-cap)*cap*4.);}
- // Break band: bare signal as vertical bars, with a bright rail at its top.
- if(band>0.){float bar=step(.5,fract(p.x*SW/(5.+3.*hash(floor(time*1.6)))));lum=mix(lum,.25+.6*bar+.15*sampleSignal(p+vec2(.1,0)),band);ii=mix(ii,0.,band*.6);qq=mix(qq,0.,band*.6);}
+ // Ringing: an under-damped amplifier overshoots each edge and rings after it (a damped oscillation to the right).
+ if(ring>0.){float hc=.5/CYC,r=0.;for(int k=1;k<=10;k++){float d=float(k)*2.5;vec2 q=p-vec2(d/SW,0);
+   float a=.5*(sampleSignal(q)+sampleSignal(q-vec2(hc,0))),b=.5*(sampleSignal(q-vec2(2.5/SW,0))+sampleSignal(q-vec2(2.5/SW+hc,0)));r+=(a-b)*cos(d*.62)*exp(-d/9.);}
+  lum+=ring*1.6*r;}
+ // Ghost: a weaker, delayed copy of the picture, as from a reflection in the cable.
+ if(ghost>0.){float hc=.5/CYC;vec2 q=p-vec2(.034,0);lum+=ghost*.3*(.5*(sampleSignal(q)+sampleSignal(q-vec2(hc,0)))-.075);}
+ if(tape>0.){float tn=fract(sin(dot(floor(vec2(p.x*SW*.5,y*SH)),vec2(12.9898,78.233))+floor(time*50.)*7.7)*43758.5453);lum=mix(lum,.1+.8*step(.72,tn),sw*.85);}
  vec3 c=vec3((lum-.075)/.85,ii/cn*2./.45*saturation,qq/cn*2./.45*saturation);
- // Fringes: edges pick up beaded rainbow colour (red, magenta, green) that steps with the carrier.
- if(fringe>0.){float bead=step(0.,cos(p.x*SW*.9+line*1.7)),hp=carrier(p)*.5+line*.37+fr*.9;c.yz+=fringe*edge*bead*.42*vec2(cos(hp),sin(hp));}
  // Restore only source luminance detail, aligned to the receiver's warped coordinates.
  // This is an artistic HD path; it deliberately exceeds composite bandwidth.
  vec2 sp=vec2((p.x-.12)/.88,yf),dx=vec2(4./SW,0),dy=vec2(0,2./SH);
