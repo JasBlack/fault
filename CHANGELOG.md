@@ -1,12 +1,16 @@
 # Changelog
 
+## 1.14.2
+
+- Switch-camera key sits at the far right of the monitor, so it stays off a portrait picture.
+
 ## 1.14.1
 
 - Switch-camera key: larger icon with more room around the arrows.
 
 ## 1.14.0 — switch camera
 
-- **Live cam: front / back.** While the live cam is on, a round key on the bottom-right corner of the picture switches between the front and back camera. It only shows on devices with more than one camera and is never part of a recording.
+- **Live cam: front / back.** While the live cam is on, a round key at the bottom right of the monitor switches between the front and back camera. It only shows on devices with more than one camera and is never part of a recording.
 
 ## 1.13.3 — video loading on iPhone
 

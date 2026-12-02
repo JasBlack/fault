@@ -1,6 +1,6 @@
 # FAULT by JAS.BLACK
 
-Version 1.14.1
+Version 1.14.2
 
 **An experimental video instrument for resonant circuit bending, dirty signal mixing and feedback.** By [JAS.BLACK](https://jas.black).
 

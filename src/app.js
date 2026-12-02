@@ -158,8 +158,8 @@ async function startCamera(facing){const back=cameraButton;if(facing)camFacing=f
   frameTo(el.videoWidth||1920,el.videoHeight||1080);releaseSource(sourceA,sourceAURL);sourceA=el;sourceAURL=null;maskClear();
   $('#sourceName').textContent='LIVE / CAMERA';$('#seek').disabled=true;$('#duration').textContent='CAMERA';if(!running)togglePlay();engine?.clear();cameraButton();end();toast(facing?(camFacing==='environment'?'Back camera':'Front camera'):'Live cam on');}
  catch(e){end();back();toast(e?.name==='NotAllowedError'?'Camera access was refused. Allow it from the camera icon in the address bar.':e?.name==='NotFoundError'?'No camera found.':'The camera could not be started. Check that this page is allowed to use the camera and that no other app is using it.');}}
-// Flip key: sits on the bottom-right corner of the picture while the live cam is on and the device has two cameras.
-function placeFlip(){const k=$('#camFlip'),c=$('#output');if(!k||k.hidden)return;const m=c.parentElement.getBoundingClientRect(),r=c.getBoundingClientRect(),ar=c.width/c.height,w=Math.min(r.width,r.height*ar),h=w/ar,right=r.left+(r.width+w)/2,bottom=r.top+(r.height+h)/2;k.style.right=Math.max(4,m.right-right+8)+'px';k.style.bottom=Math.max(4,m.bottom-bottom+8)+'px';}
+// Flip key: sits in the bottom-right corner of the monitor, clear of a portrait picture, while the live cam is on and the device has two cameras.
+function placeFlip(){}
 new ResizeObserver(()=>placeFlip()).observe($('#output'));
 $('#camFlip').onclick=()=>{if(sourceA?._live)startCamera(camFacing==='environment'?'user':'environment');};
 function cameraButton(){const on=!!sourceA?._live,b=$('#camera');const fk=$('#camFlip');fk.hidden=!(on&&camCount>1);placeFlip();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.textContent=on?'live cam on':'live cam';}

@@ -92,11 +92,11 @@ body.sheet-on #sheet{height:var(--sheet,54dvh)}#sheetBody .presets{gap:4px;grid-
 .blendbar .seg.s1{border-top-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 26%,var(--panel))}.blendbar .seg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 .blendbar .grip{flex:0 0 14px;margin:0 -5px;z-index:1;cursor:ew-resize;position:relative}.blendbar .grip:after{content:'';position:absolute;left:5px;top:5px;bottom:5px;width:4px;border-radius:2px;background:var(--knob,#bbb)}
 
-.cam-flip{position:absolute;right:12px;bottom:12px;width:38px;height:38px;min-width:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#000b;color:#fff;border:1px solid #fff3;box-shadow:0 2px 8px #0008;z-index:4;backdrop-filter:blur(4px)}.cam-flip[hidden]{display:none}.cam-flip .led{fill:var(--accent);stroke:none;filter:drop-shadow(0 0 2px var(--accent))}.cam-flip:active{transform:scale(.94)}
+.cam-flip{position:absolute;right:8px;bottom:8px;width:38px;height:38px;min-width:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#000b;color:#fff;border:1px solid #fff3;box-shadow:0 2px 8px #0008;z-index:4;backdrop-filter:blur(4px)}.cam-flip[hidden]{display:none}.cam-flip .led{fill:var(--accent);stroke:none;filter:drop-shadow(0 0 2px var(--accent))}.cam-flip:active{transform:scale(.94)}
 </style></head>
 <body data-ui="dark">
 <header>
- <div class="header-left"><div class="brandbox"><span class="brand">FAULT</span><span class="brand-ver">v1.14.1</span></div><div class="status"><span><i class="led"></i>live</span><span class="rec-status"><i class="led off"></i>rec</span></div><div id="toast" role="status" aria-live="polite"><i class="busy" aria-hidden="true"><b></b><b></b><b></b></i><span class="msg"></span></div></div>
+ <div class="header-left"><div class="brandbox"><span class="brand">FAULT</span><span class="brand-ver">v1.14.2</span></div><div class="status"><span><i class="led"></i>live</span><span class="rec-status"><i class="led off"></i>rec</span></div><div id="toast" role="status" aria-live="polite"><i class="busy" aria-hidden="true"><b></b><b></b><b></b></i><span class="msg"></span></div></div>
  <div class="transport"><button class="primary open-key" id="loadA">open image / video</button><button id="camera" class="camera-key" aria-pressed="false" title="Use your camera as the source">live cam</button><button id="record" class="record-key" title="Record: saves a picture, or records a video from start to end"><span class="rec-dot"></span>record</button></div>
  <div class="header-right"><button id="help" title="How to use FAULT">guide</button><button id="fullscreen" class="icon-key" title="Fullscreen output" aria-label="Fullscreen output">⛶</button><button id="theme" class="icon-key" title="Light / dark" aria-label="Switch to light theme">◐</button></div>
 </header>
@@ -2662,8 +2662,8 @@ async function startCamera(facing){const back=cameraButton;if(facing)camFacing=f
   frameTo(el.videoWidth||1920,el.videoHeight||1080);releaseSource(sourceA,sourceAURL);sourceA=el;sourceAURL=null;maskClear();
   $('#sourceName').textContent='LIVE / CAMERA';$('#seek').disabled=true;$('#duration').textContent='CAMERA';if(!running)togglePlay();engine?.clear();cameraButton();end();toast(facing?(camFacing==='environment'?'Back camera':'Front camera'):'Live cam on');}
  catch(e){end();back();toast(e?.name==='NotAllowedError'?'Camera access was refused. Allow it from the camera icon in the address bar.':e?.name==='NotFoundError'?'No camera found.':'The camera could not be started. Check that this page is allowed to use the camera and that no other app is using it.');}}
-// Flip key: sits on the bottom-right corner of the picture while the live cam is on and the device has two cameras.
-function placeFlip(){const k=$('#camFlip'),c=$('#output');if(!k||k.hidden)return;const m=c.parentElement.getBoundingClientRect(),r=c.getBoundingClientRect(),ar=c.width/c.height,w=Math.min(r.width,r.height*ar),h=w/ar,right=r.left+(r.width+w)/2,bottom=r.top+(r.height+h)/2;k.style.right=Math.max(4,m.right-right+8)+'px';k.style.bottom=Math.max(4,m.bottom-bottom+8)+'px';}
+// Flip key: sits in the bottom-right corner of the monitor, clear of a portrait picture, while the live cam is on and the device has two cameras.
+function placeFlip(){}
 new ResizeObserver(()=>placeFlip()).observe($('#output'));
 $('#camFlip').onclick=()=>{if(sourceA?._live)startCamera(camFacing==='environment'?'user':'environment');};
 function cameraButton(){const on=!!sourceA?._live,b=$('#camera');const fk=$('#camFlip');fk.hidden=!(on&&camCount>1);placeFlip();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.textContent=on?'live cam on':'live cam';}
