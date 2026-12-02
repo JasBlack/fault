@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.0 — switch camera
+
+- **Live cam: front / back.** While the live cam is on, a round key on the bottom-right corner of the picture switches between the front and back camera. It only shows on devices with more than one camera and is never part of a recording.
+
 ## 1.13.3 — video loading on iPhone
 
 - Videos now open on iPhone and iPad Safari: the loader no longer waits for picture data that Safari only fetches once playback starts. The clip is started muted and inline as soon as its size is known, and the video element sits unseen in the page so Safari hands its frames to the renderer.
