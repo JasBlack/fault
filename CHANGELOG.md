@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.3 — video loading on iPhone
+
+- Videos now open on iPhone and iPad Safari: the loader no longer waits for picture data that Safari only fetches once playback starts. The clip is started muted and inline as soon as its size is known, and the video element sits unseen in the page so Safari hands its frames to the renderer.
+- Clearer messages when a browser cannot decode a clip (HEVC, ProRes) or when it takes too long to open.
+
 ## 1.13.2
 
 - Clicking a look switches to it alone again. Blending is now a mode: press **blend** under the grid (or shift-click a look), then click looks to add or remove them and drag the bar to set the mix. Turning blend off keeps the look with the biggest share.
