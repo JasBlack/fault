@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.14.4 — recording fixed
+
+- **Recording works again.** Every take ended as "Nothing was recorded" because the MP4 writer refused frames that carried no duration. Frames now carry one, and a real failure says what went wrong.
+- After a take or a still is saved, the message in the top bar is a green link that opens it.
+- iPhone and iPad: a finished recording now waits on the record key, which turns green and reads **save video**. Tapping it opens the share sheet (Save Video, Save to Files, AirDrop). These browsers do not let a page start a download by itself after a long recording, so takes were silently lost.
+- Stills on iPhone go to the share sheet too.
+- A recording problem reported by the browser's encoder is now shown in the top bar.
+
 ## 1.14.2
 
 - Switch-camera key sits at the far right of the monitor, so it stays off a portrait picture.
