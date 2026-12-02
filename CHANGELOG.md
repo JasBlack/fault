@@ -1,10 +1,18 @@
 # Changelog
 
+## 1.15.0 — phone layouts, saving takes
+
+- **Phone held sideways** now has its own layout: one slim header row, the picture on the left and the controls as a panel on the right.
+- A portrait picture or camera gets a taller monitor on the phone (the sheet opens lower; drag it up as before). The picture stays put and the looks scroll inside the sheet.
+- The blend row sits under the looks on the phone, no longer floating over them.
+- **iPhone and iPad:** the share sheet (Save Video, Save to Files, AirDrop) opens by itself when a recording finishes; the extra "save video" tap is gone. If the browser refuses, the take is downloaded.
+- The green "open" link plays the saved take in a viewer inside the page, with **save / share** and **back to FAULT** keys. Before, it opened the file in the tab, which on phones left no way back to the tool.
+
 ## 1.14.4 — recording fixed
 
 - **Recording works again.** Every take ended as "Nothing was recorded" because the MP4 writer refused frames that carried no duration. Frames now carry one, and a real failure says what went wrong.
 - After a take or a still is saved, the message in the top bar is a green link that opens it.
-- iPhone and iPad: a finished recording now waits on the record key, which turns green and reads **save video**. Tapping it opens the share sheet (Save Video, Save to Files, AirDrop). These browsers do not let a page start a download by itself after a long recording, so takes were silently lost.
+- iPhone and iPad: a finished recording is handed to the share sheet (Save Video, Save to Files, AirDrop).
 - Stills on iPhone go to the share sheet too.
 - A recording problem reported by the browser's encoder is now shown in the top bar.
 
