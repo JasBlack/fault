@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.15.0 — phone layouts
+
+- **Phone held sideways** now has its own layout: one slim header row, the picture on the left and the controls as a panel on the right.
+- A portrait picture or camera gets a taller monitor on the phone (the sheet opens lower; drag it up as before). The picture stays put and the looks scroll inside the sheet.
+- The blend row sits under the looks on the phone, no longer floating over them.
+
 ## 1.14.4 — recording fixed
 
 - **Recording works again.** Every take ended as "Nothing was recorded" because the MP4 writer refused frames that carried no duration. Frames now carry one, and a real failure says what went wrong.

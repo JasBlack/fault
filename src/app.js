@@ -127,7 +127,7 @@ function drawDemo(t){const c=demo.getContext('2d');c.setTransform(demo.width/640
 }
 const VIDEO_EXT=/\.(mp4|m4v|mov|qt|webm|mkv|ogv|ogg|avi|3gp|3g2|mpe?g|ts|mts|m2ts|wmv|flv)$/i,IMAGE_EXT=/\.(png|apng|jpe?g|jfif|pjpeg|gif|webp|avif|bmp|ico|svg|heic|heif|tiff?|jxl)$/i,ANIMATED_EXT=/\.(gif|webp|png|apng|avif)$/i,MAX_SIDE=4096;
 function outputFor(w,h){const q=hdMode?2:1;if(!(w>0&&h>0))return[1920*q,1080*q];const a=w/h;let W=Math.sqrt(1920*1080*q*q*a),H=W/a;const k=Math.min(1,1920*q/Math.max(W,H));W*=k;H*=k;return[Math.round(W/2)*2,Math.round(H/2)*2];}
-function frameTo(w,h){if(!engine)return;srcDims=[w,h];const [W,H]=outputFor(w,h);engine.quality=hdMode?2:1;if(W===$('#output').width&&H===$('#output').height)return;stopRecord();engine.resize(W,H);$('#outSize').textContent=`${W} × ${H}`;$('#monitor').style.setProperty('--ar',W/H);maskResize();}
+function frameTo(w,h){if(!engine)return;srcDims=[w,h];const [W,H]=outputFor(w,h);engine.quality=hdMode?2:1;if(W===$('#output').width&&H===$('#output').height)return;stopRecord();engine.resize(W,H);$('#outSize').textContent=`${W} × ${H}`;$('#monitor').style.setProperty('--ar',W/H);document.body.classList.toggle('tall-src',H>W*1.15);maskResize();}
 function mediaKind(f){const t=f.type||'';if(t.startsWith('video/')||(!t&&VIDEO_EXT.test(f.name)))return'video';if(t.startsWith('image/')||IMAGE_EXT.test(f.name))return'image';if(t.startsWith('audio/'))return'audio';return VIDEO_EXT.test(f.name)?'video':'';}
 function ext(f){return(f.name.match(/\.([^.]+)$/)?.[1]||'file').toUpperCase();}
 function fitSize(w,h){const k=Math.min(1,MAX_SIDE/Math.max(w,h));return[Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))];}
@@ -376,7 +376,7 @@ function placeSheet(on){document.body.classList.toggle('sheet-on',on);
   if(on){if(!homes.has(el))homes.set(el,{parent:el.parentNode,next:el.nextSibling,folded:el.classList.contains('folded')});el.classList.remove('folded');sheetBody.append(el);}
   else if(homes.has(el)){const h=homes.get(el);h.parent.insertBefore(el,h.next);el.classList.toggle('folded',h.folded);el.classList.remove('sec-on');homes.delete(el);}}
  if(on){document.body.classList.remove('console-folded');showSec(sheetSec);}else document.body.classList.toggle('console-folded',$('.inspector-head').classList.contains('folded'));}
-const phoneQuery=matchMedia('(max-width:700px)');placeSheet(phoneQuery.matches);phoneQuery.addEventListener('change',e=>placeSheet(e.matches));
+const phoneQuery=matchMedia('(max-width:700px),(orientation:landscape) and (max-height:520px)');placeSheet(phoneQuery.matches);phoneQuery.addEventListener('change',e=>placeSheet(e.matches));
 // Drag the handle to resize the sheet; a tap folds it down to just its tabs, or opens it again.
 {const grab=sheet.querySelector('.sheet-grab');let y0=0,h0=0,moved=false;
  grab.addEventListener('pointerdown',e=>{y0=e.clientY;h0=sheet.offsetHeight;moved=false;sheet.classList.add('dragging');grab.setPointerCapture(e.pointerId);});
