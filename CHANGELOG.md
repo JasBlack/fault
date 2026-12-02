@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.3
+
+- Phone: a portrait picture or camera gets a taller monitor (the sheet opens lower; drag it up as before).
+- Phone: the blend row sits under the looks, no longer floating over them.
+
 ## 1.14.2
 
 - Switch-camera key sits at the far right of the monitor, so it stays off a portrait picture.

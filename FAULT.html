@@ -66,7 +66,7 @@ body.sheet-on #sheet.dragging{transition:none}
 #sheetBody #controls.sec-on{display:flex;flex-direction:column;gap:8px}
 
 .sheet-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}.sheet-tabs button{min-width:0;height:28px;padding:0 2px;font-size:8.5px;letter-spacing:.1em}
-body.sheet-on #sheet{height:var(--sheet,54dvh)}#sheetBody .presets{gap:4px;grid-template-columns:repeat(6,minmax(0,1fr))}#sheetBody .preset strong{font-size:6px}
+body.sheet-on #sheet{height:var(--sheet,54dvh)}body.sheet-on.tall-src #sheet{height:var(--sheet,38dvh)}#sheetBody .blendrow{position:static;box-shadow:none;margin-top:8px}#sheetBody .presets{gap:4px;grid-template-columns:repeat(6,minmax(0,1fr))}#sheetBody .preset strong{font-size:6px}
 }
 .preset.edited .caption strong:after{content:' ·';color:var(--accent2)}
 #resetLook{display:none}@media(max-width:700px){#sheetBody #resetLook{display:inline-flex;width:100%;margin-top:8px}}
@@ -96,7 +96,7 @@ body.sheet-on #sheet{height:var(--sheet,54dvh)}#sheetBody .presets{gap:4px;grid-
 </style></head>
 <body data-ui="dark">
 <header>
- <div class="header-left"><div class="brandbox"><span class="brand">FAULT</span><span class="brand-ver">v1.14.2</span></div><div class="status"><span><i class="led"></i>live</span><span class="rec-status"><i class="led off"></i>rec</span></div><div id="toast" role="status" aria-live="polite"><i class="busy" aria-hidden="true"><b></b><b></b><b></b></i><span class="msg"></span></div></div>
+ <div class="header-left"><div class="brandbox"><span class="brand">FAULT</span><span class="brand-ver">v1.14.3</span></div><div class="status"><span><i class="led"></i>live</span><span class="rec-status"><i class="led off"></i>rec</span></div><div id="toast" role="status" aria-live="polite"><i class="busy" aria-hidden="true"><b></b><b></b><b></b></i><span class="msg"></span></div></div>
  <div class="transport"><button class="primary open-key" id="loadA">open image / video</button><button id="camera" class="camera-key" aria-pressed="false" title="Use your camera as the source">live cam</button><button id="record" class="record-key" title="Record: saves a picture, or records a video from start to end"><span class="rec-dot"></span>record</button></div>
  <div class="header-right"><button id="help" title="How to use FAULT">guide</button><button id="fullscreen" class="icon-key" title="Fullscreen output" aria-label="Fullscreen output">⛶</button><button id="theme" class="icon-key" title="Light / dark" aria-label="Switch to light theme">◐</button></div>
 </header>
@@ -2630,7 +2630,7 @@ function drawDemo(t){const c=demo.getContext('2d');c.setTransform(demo.width/640
 }
 const VIDEO_EXT=/\.(mp4|m4v|mov|qt|webm|mkv|ogv|ogg|avi|3gp|3g2|mpe?g|ts|mts|m2ts|wmv|flv)$/i,IMAGE_EXT=/\.(png|apng|jpe?g|jfif|pjpeg|gif|webp|avif|bmp|ico|svg|heic|heif|tiff?|jxl)$/i,ANIMATED_EXT=/\.(gif|webp|png|apng|avif)$/i,MAX_SIDE=4096;
 function outputFor(w,h){const q=hdMode?2:1;if(!(w>0&&h>0))return[1920*q,1080*q];const a=w/h;let W=Math.sqrt(1920*1080*q*q*a),H=W/a;const k=Math.min(1,1920*q/Math.max(W,H));W*=k;H*=k;return[Math.round(W/2)*2,Math.round(H/2)*2];}
-function frameTo(w,h){if(!engine)return;srcDims=[w,h];const [W,H]=outputFor(w,h);engine.quality=hdMode?2:1;if(W===$('#output').width&&H===$('#output').height)return;stopRecord();engine.resize(W,H);$('#outSize').textContent=`${W} × ${H}`;$('#monitor').style.setProperty('--ar',W/H);maskResize();}
+function frameTo(w,h){if(!engine)return;srcDims=[w,h];const [W,H]=outputFor(w,h);engine.quality=hdMode?2:1;if(W===$('#output').width&&H===$('#output').height)return;stopRecord();engine.resize(W,H);$('#outSize').textContent=`${W} × ${H}`;$('#monitor').style.setProperty('--ar',W/H);document.body.classList.toggle('tall-src',H>W*1.15);maskResize();}
 function mediaKind(f){const t=f.type||'';if(t.startsWith('video/')||(!t&&VIDEO_EXT.test(f.name)))return'video';if(t.startsWith('image/')||IMAGE_EXT.test(f.name))return'image';if(t.startsWith('audio/'))return'audio';return VIDEO_EXT.test(f.name)?'video':'';}
 function ext(f){return(f.name.match(/\.([^.]+)$/)?.[1]||'file').toUpperCase();}
 function fitSize(w,h){const k=Math.min(1,MAX_SIDE/Math.max(w,h));return[Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))];}

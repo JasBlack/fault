@@ -62,7 +62,7 @@ body.sheet-on #sheet.dragging{transition:none}
 #sheetBody #controls.sec-on{display:flex;flex-direction:column;gap:8px}
 
 .sheet-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}.sheet-tabs button{min-width:0;height:28px;padding:0 2px;font-size:8.5px;letter-spacing:.1em}
-body.sheet-on #sheet{height:var(--sheet,54dvh)}#sheetBody .presets{gap:4px;grid-template-columns:repeat(6,minmax(0,1fr))}#sheetBody .preset strong{font-size:6px}
+body.sheet-on #sheet{height:var(--sheet,54dvh)}body.sheet-on.tall-src #sheet{height:var(--sheet,38dvh)}#sheetBody .blendrow{position:static;box-shadow:none;margin-top:8px}#sheetBody .presets{gap:4px;grid-template-columns:repeat(6,minmax(0,1fr))}#sheetBody .preset strong{font-size:6px}
 }
 .preset.edited .caption strong:after{content:' ·';color:var(--accent2)}
 #resetLook{display:none}@media(max-width:700px){#sheetBody #resetLook{display:inline-flex;width:100%;margin-top:8px}}
