@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.0 — render size
+
+- **Quality** (tube tab) is now a five-step *Render size* slider: 540p, 720p, 1080p (default), 1440p and 4K. It replaces the standard / hd keys. The small sizes run faster on phones and with the live cam.
+
 ## 1.15.0 — phone layouts, saving takes
 
 - **Phone held sideways** now has its own layout: one slim header row, the picture on the left and the controls as a panel on the right.
