@@ -1,5 +1,9 @@
 # Changelog
 
+## Licence change — 3 December 2026
+
+From this commit on, FAULT is under the MIT licence with the Commons Clause (see `LICENSE`): free to use, including on commercial work, but not to be sold or built into a paid product. Earlier versions stay under plain MIT.
+
 ## 1.16.0 — render size
 
 - **Quality** (tube tab) is now a five-step *Render size* slider: 540p, 720p, 1080p (default), 1440p and 4K. It replaces the standard / hd keys. The small sizes run faster on phones and with the live cam.

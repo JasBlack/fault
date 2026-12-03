@@ -3,7 +3,7 @@
   "version": "1.16.0",
   "description": "An experimental video instrument for resonant circuit bending, dirty signal mixing and feedback",
   "author": "JAS.BLACK",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://fault.jas.black",
   "private": true,
   "main": "main.cjs",
