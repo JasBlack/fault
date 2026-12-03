@@ -4,6 +4,12 @@
 
 From this commit on, FAULT is under the MIT licence with the Commons Clause (see `LICENSE`): free to use, including on commercial work, but not to be sold or built into a paid product. Earlier versions stay under plain MIT.
 
+## 1.17.0 — your own looks
+
+- **Save look** (memory panel) asks for a name, downloads the look as a file and adds it to the looks grid, with a thumbnail taken from the monitor at that moment.
+- **Load look** (or dropping a look file on the page) applies it and adds it to the grid too. Files saved by earlier versions still load; they get a thumbnail from the picture on screen.
+- Your looks are kept in this browser, up to 40, and are there on the next visit. They blend with the built-in looks. The × on a tile removes it. Clearing browser data removes them, so keep the downloaded files.
+
 ## 1.16.0 — render size
 
 - **Quality** (tube tab) is now a five-step *Render size* slider: 540p, 720p, 1080p (default), 1440p and 4K. It replaces the standard / hd keys. The small sizes run faster on phones and with the live cam.

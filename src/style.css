@@ -104,3 +104,5 @@ body.sheet-on .workbench{flex:1;min-width:0;padding-bottom:6px}
 body.sheet-on #sheet,body.sheet-on.tall-src #sheet{width:44%;flex:none;height:auto;align-self:stretch;margin:0 -8px 0 0;border-radius:14px 0 0 0;border-right:0}
 .sheet-grab{display:none}.sheet-tabs{margin:8px}
 }
+
+.preset .del{position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.62);color:#fff;font:500 12px/1 'IBM Plex Mono',monospace;opacity:0;transition:opacity .12s}.preset:hover .del,.preset:focus-visible .del,.preset.selected .del{opacity:.9}.preset .del:hover{background:var(--accent);color:#000}@media(hover:none){.preset .del{opacity:.75}}

@@ -33,7 +33,7 @@ The source's brightness, contrast, detail and colour strongly influence the bend
 ## Loading media
 
 - Click **open image / video**, or drop files anywhere on the page. The browser never opens or downloads a dropped file.
-- Drop onto **interferer / input b** to load the second signal. Dropping two files at once loads the first as the source and the second as the interferer. Dropping a saved patch (`.json`) restores its settings.
+- Drop onto **interferer / input b** to load the second signal. Dropping two files at once loads the first as the source and the second as the interferer. Dropping a saved look (`.json`) applies it and adds it to your looks grid.
 - **Pictures:** PNG, JPEG, WebP, AVIF, SVG, BMP and anything else your browser opens. HEIC opens in Safari only. Very large photos are scaled to 4096 px on the long side.
 - **Animated pictures:** GIF, animated WebP, APNG and animated AVIF loop like a video and can be scrubbed with the seek bar. This needs a browser with WebCodecs (current Chrome, Edge, Firefox or Safari). Older browsers show the first frame.
 - **Video:** MP4, MOV, WebM and MKV, as long as your browser can decode the codec inside. H.264 and VP9 are safe. HEVC depends on your Mac and browser. ProRes does not play in Chrome, so export it as H.264 MP4 or try Safari. A file that can't be decoded gets a message and leaves the current source running.
@@ -54,7 +54,7 @@ The source's brightness, contrast, detail and colour strongly influence the bend
 - Recording captures the processed canvas at 1920 × 1080, with a 30 fps target. **Video only: audio is not captured.** Actual frame rate depends on rendering speed.
 - Stop recording, then click the take link to save it. WebM is preferred where supported, with MP4 as a fallback. No guarantee of ProRes or frame-accurate offline export.
 - Each take is limited to 10 minutes to bound memory use. Download takes before closing; they are not stored persistently.
-- Save patch downloads a JSON settings file. Load patch restores it. Media is not embedded in patches. Built-in patch changes discard unsaved slider changes.
+- **Save look** asks for a name, downloads a JSON settings file and adds the look to the grid with a thumbnail of the picture. **Load look** applies a saved file and adds it to the grid as well. Your looks stay in this browser (up to 40) and blend like the built-in ones; the × on a tile removes it. Media is not embedded in looks.
 
 ## Processing model
 
