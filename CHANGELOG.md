@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.17.0 — family links
+
+- At the right-hand end of the top bar: **updates** opens a small sign-up for an email when a new JAS.BLACK tool or a big Fault update comes out; **support** goes to Ko-fi; the animated eye opens jas.black in a new tab. On narrow phones the two keys show only their icons.
+- Now and then, after a recording or still has been saved, a short note asks you to tag @jas___black if you post it (the 2nd save, then every 5th; it closes by itself). Nothing is added to the files.
+- Typing in the sign-up box never triggers Fault's keyboard shortcuts. The page's security policy now allows the one sign-up request to jas.black; nothing extra loads when the page opens.
+- On a phone held upright, the top-bar message (downloads, errors) now shows as a small pill over the top edge of the picture, since the new keys take its old place beside the name. Between 851 and 1120 px wide the two keys show only their icons so they never run into the record key.
+
 ## Licence change — 3 December 2026
 
 From this commit on, FAULT is under the MIT licence with the Commons Clause (see `LICENSE`): free to use, including on commercial work, but not to be sold or built into a paid product. Earlier versions stay under plain MIT.

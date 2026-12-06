@@ -183,7 +183,7 @@ $('#seek').oninput=()=>{if(sourceA instanceof HTMLVideoElement&&Number.isFinite(
 function togglePlay(){running=!running;document.body.classList.toggle('paused',!running);$('#play').textContent=running?'Ⅱ':'▶';$('#play').setAttribute('aria-label',running?'Pause':'Resume');$('#play').classList.toggle('on',!running);for(const s of[sourceA,sourceB])if(s instanceof HTMLVideoElement){if(running)s.play().catch(()=>toast('Press play again to resume the source.'));else s.pause();}}
 $('#play').onclick=togglePlay;$('#bypass').onclick=()=>{state.bypass=1-state.bypass;$('#bypass').classList.toggle('on',!!state.bypass);$('#bypass').setAttribute('aria-pressed',String(!!state.bypass));};function clearMemory(){engine?.clear();toast('Signal and frame memory cleared');};function resetLook(){if(sel.length>1){sel.forEach(i=>lookEdits.delete(i));applyBlend();markEdited();toast('Reset the blended looks to their own settings');return;}const c=currentLook??0;lookEdits.delete(c);currentLook=null;setPatch(c);toast('Reset '+patches[c].name+' to its own settings');}
 $('#reset').onclick=resetLook;
-document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||$('#guide').open||$('#viewer').open)return;if(e.code==='Space'){e.preventDefault();togglePlay();}if(e.key.toLowerCase()==='b')$('#bypass').click();if(e.key.toLowerCase()==='c')clearMemory();});
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.target.closest?.('.jb-pop')||$('#guide').open||$('#viewer').open)return;if(e.code==='Space'){e.preventDefault();togglePlay();}if(e.key.toLowerCase()==='b')$('#bypass').click();if(e.key.toLowerCase()==='c')clearMemory();});
 // Right-click returns a setting to its state when the page loaded (sliders and console keys do this where they are built).
 const generatorAtLoad=$('#generator').value;$('#generator').oncontextmenu=e=>{e.preventDefault();if($('#generator').value===generatorAtLoad)return;$('#generator').value=generatorAtLoad;$('#generator').dispatchEvent(new Event('change'));};
 $('#bypass').oncontextmenu=e=>{e.preventDefault();if(state.bypass)$('#bypass').click();};
@@ -221,8 +221,8 @@ const needsTap=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform===
 // that ended by itself has no tap), the file is downloaded instead. Either way the top bar links to the take, and the
 // viewer it opens has its own save key.
 async function saveFile(blob,name,note=''){const url=takeURL(blob,name);
- if(needsTap){const file=new File([blob],name,{type:blob.type});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});toast(`Saved ${name}${note} · open`,url);return;}catch(e){if(e?.name==='AbortError'){toast(`Not saved yet: ${name} · open to save`,url);return;}}}}
- download(blob,name);toast(`Downloaded ${name}${note} · open`,url);}
+ if(needsTap){const file=new File([blob],name,{type:blob.type});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});toast(`Saved ${name}${note} · open`,url);window.jbAfterExport?.();return;}catch(e){if(e?.name==='AbortError'){toast(`Not saved yet: ${name} · open to save`,url);return;}}}}
+ download(blob,name);toast(`Downloaded ${name}${note} · open`,url);window.jbAfterExport?.();}
 // Capture: a still source saves one PNG straight away; anything that moves (video, animated picture, built-in demo) records.
 let stills=0,recordArming=false,recordUntil=0,recordClip=null;
 function captureStill(){if(!engine)return;try{engine.render(sourceA,sourceB||bars,state,simTime,0);}catch(e){toast('Capture failed: '+e.message);return;}
@@ -259,7 +259,7 @@ function setTheme(theme){
 try{setTheme(localStorage.getItem('fault-ui-theme')==='light'?'light':'dark');}catch{setTheme('dark');}
 $('#theme').onclick=()=>setTheme(document.body.dataset.ui==='dark'?'light':'dark');
 document.addEventListener('keydown',e=>{
- if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||$('#guide').open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.target.closest?.('.jb-pop')||$('#guide').open||e.metaKey||e.ctrlKey||e.altKey)return;
 });
 
 // ---- Selection: apply the effect to part of the picture ----
@@ -405,3 +405,59 @@ async function salientTick(){if(!salient||salientBusy||performance.now()-salient
   salientMask=m;}catch(e){console.error(e);}finally{salientBusy=false;}}
 
 $('#resetLook').onclick=resetLook;$('#blendMode').onclick=()=>setBlendMode(!blendMode);
+
+// ---- JAS.BLACK family links: updates sign-up, support, the eye; the message after an export ----
+(() => {
+  const SLUG = 'fault';
+  const OPENED = Date.now();          // the sign-up's 3-second spam trap counts from page load
+  const btn = document.getElementById('jbUpdBtn'), pop = document.getElementById('jbUpd');
+  const form = document.getElementById('jbUpdForm'), mail = document.getElementById('jbUpdMail');
+  const go = document.getElementById('jbUpdGo'), note = document.getElementById('jbUpdNote');
+  const NOTE = note.textContent;
+  const open = (on) => {
+    pop.hidden = !on; btn.setAttribute('aria-expanded', on);
+    if (on) { note.textContent = NOTE; note.className = 'jb-pop-note'; setTimeout(() => mail.focus(), 0); }
+  };
+  btn.addEventListener('click', (e) => { e.stopPropagation(); open(pop.hidden); });
+  document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && e.target !== btn && !btn.contains(e.target)) open(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { open(false); btn.focus(); } }, true);
+  // keep typing in the box from reaching the tool's keyboard shortcuts
+  pop.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
+  pop.addEventListener('keyup', (e) => e.stopPropagation());
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!mail.checkValidity() || !mail.value.trim()) { note.textContent = 'Please check your email address.'; note.className = 'jb-pop-note err'; return; }
+    const fd = new FormData();
+    fd.append('email', mail.value.trim()); fd.append('into[]', 'tools'); fd.append('from', SLUG);
+    fd.append('t', String(OPENED)); fd.append('website', '');
+    go.disabled = true;
+    try {
+      const r = await fetch('https://jas.black/subscribe.php', { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) {
+        note.textContent = 'You’re in. Thanks!'; note.className = 'jb-pop-note ok'; mail.value = '';
+        setTimeout(() => open(false), 2200);
+      } else { note.textContent = j.error || 'That didn’t work. Please try again in a moment.'; note.className = 'jb-pop-note err'; }
+    } catch { note.textContent = 'That didn’t work. Try again, or join at jas.black.'; note.className = 'jb-pop-note err'; }
+    go.disabled = false;
+  });
+
+  // The message after an export (creative tools only: Code Painter, Fault, Growth, Pinch).
+  // Call window.jbAfterExport() once each time a recording or still has been saved.
+  // Shown on the 2nd export and then every 5th (2, 7, 12, ...), for 9 s, closable.
+  let tagT = 0;
+  window.jbAfterExport = () => {
+    let n = 0;
+    try { n = (+localStorage.getItem('jb-exports') || 0) + 1; localStorage.setItem('jb-exports', n); } catch { n = 2; }
+    if (n < 2 || (n - 2) % 5) return;
+    let el = document.getElementById('jbTag');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'jbTag'; el.className = 'jb-tag'; el.setAttribute('role', 'status');
+      el.innerHTML = '<span>If you post it, tag <b>@jas___black</b>. I love seeing what people make, and I repost my favourites.</span><button type="button" aria-label="Close">×</button>';
+      el.querySelector('button').onclick = () => { el.classList.add('out'); setTimeout(() => { el.hidden = true; }, 300); };
+      document.body.appendChild(el);
+    }
+    el.hidden = false; el.classList.remove('out');
+    clearTimeout(tagT); tagT = setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.hidden = true; }, 300); }, 9000);
+  };
+})();
