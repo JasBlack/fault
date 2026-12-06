@@ -164,6 +164,12 @@ a.jb-mi:hover,a.jb-mi:focus-visible{background:var(--key,#222326);outline:none}
 @media (max-width:600px),(hover:none) and (pointer:coarse) and (max-height:500px){.jb-menu-wrap>.jb-eye-btn.jb-eye-btn{width:32px;height:32px;min-width:32px}.jb-menu-wrap>.jb-eye-btn.jb-eye-btn svg{width:24px;height:24px}}
 /* top bar: every key 34 px tall (the family size), icon keys square; the icons are Growth's drawings */
 .header-right button{height:34px}.icon-key{width:34px}.icon-key svg{display:block}
+/* the guide on phones: 85vh is the tallest viewport on iOS (toolbars hidden), so with the toolbars showing the guide
+   ran past the visible screen and its top was cut off. Size it by the visible height (dvh), and keep the close key
+   in reach while it scrolls */
+dialog{max-height:calc(100dvh - 32px);overscroll-behavior:contain}
+#guide .close{position:sticky;top:0;float:right;margin:-18px -18px 0 8px;z-index:2;background:var(--key);border:1px solid var(--keyline);width:32px;height:32px;padding:0;border-radius:9px}
+@media (max-width:600px){dialog{width:calc(100vw - 24px);max-width:none;padding:24px 20px}#guide .close{margin:-12px -8px 0 8px}dialog h1{font-size:22px}}
 </style></head>
 <body data-ui="dark">
 <header>
