@@ -183,7 +183,7 @@ $('#seek').oninput=()=>{if(sourceA instanceof HTMLVideoElement&&Number.isFinite(
 function togglePlay(){running=!running;document.body.classList.toggle('paused',!running);$('#play').textContent=running?'Ⅱ':'▶';$('#play').setAttribute('aria-label',running?'Pause':'Resume');$('#play').classList.toggle('on',!running);for(const s of[sourceA,sourceB])if(s instanceof HTMLVideoElement){if(running)s.play().catch(()=>toast('Press play again to resume the source.'));else s.pause();}}
 $('#play').onclick=togglePlay;$('#bypass').onclick=()=>{state.bypass=1-state.bypass;$('#bypass').classList.toggle('on',!!state.bypass);$('#bypass').setAttribute('aria-pressed',String(!!state.bypass));};function clearMemory(){engine?.clear();toast('Signal and frame memory cleared');};function resetLook(){if(sel.length>1){sel.forEach(i=>lookEdits.delete(i));applyBlend();markEdited();toast('Reset the blended looks to their own settings');return;}const c=currentLook??0;lookEdits.delete(c);currentLook=null;setPatch(c);toast('Reset '+patches[c].name+' to its own settings');}
 $('#reset').onclick=resetLook;
-document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.target.closest?.('.jb-pop')||$('#guide').open||$('#viewer').open)return;if(e.code==='Space'){e.preventDefault();togglePlay();}if(e.key.toLowerCase()==='b')$('#bypass').click();if(e.key.toLowerCase()==='c')clearMemory();});
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.target.closest?.('.jb-menu')||$('#guide').open||$('#viewer').open)return;if(e.code==='Space'){e.preventDefault();togglePlay();}if(e.key.toLowerCase()==='b')$('#bypass').click();if(e.key.toLowerCase()==='c')clearMemory();});
 // Right-click returns a setting to its state when the page loaded (sliders and console keys do this where they are built).
 const generatorAtLoad=$('#generator').value;$('#generator').oncontextmenu=e=>{e.preventDefault();if($('#generator').value===generatorAtLoad)return;$('#generator').value=generatorAtLoad;$('#generator').dispatchEvent(new Event('change'));};
 $('#bypass').oncontextmenu=e=>{e.preventDefault();if(state.bypass)$('#bypass').click();};
@@ -259,7 +259,7 @@ function setTheme(theme){
 try{setTheme(localStorage.getItem('fault-ui-theme')==='light'?'light':'dark');}catch{setTheme('dark');}
 $('#theme').onclick=()=>setTheme(document.body.dataset.ui==='dark'?'light':'dark');
 document.addEventListener('keydown',e=>{
- if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.target.closest?.('.jb-pop')||$('#guide').open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.target.closest?.('.jb-menu')||$('#guide').open||e.metaKey||e.ctrlKey||e.altKey)return;
 });
 
 // ---- Selection: apply the effect to part of the picture ----
@@ -406,21 +406,23 @@ async function salientTick(){if(!salient||salientBusy||performance.now()-salient
 
 $('#resetLook').onclick=resetLook;$('#blendMode').onclick=()=>setBlendMode(!blendMode);
 
-// ---- JAS.BLACK family links: updates sign-up, support, the eye; the message after an export ----
+// ---- JAS.BLACK family links: the eye menu (updates sign-up, support, jas.black); the message after an export ----
 (() => {
   const SLUG = 'fault';
   const OPENED = Date.now();          // the sign-up's 3-second spam trap counts from page load
-  const btn = document.getElementById('jbUpdBtn'), pop = document.getElementById('jbUpd');
+  const btn = document.getElementById('jbEyeBtn'), pop = document.getElementById('jbMenu');
   const form = document.getElementById('jbUpdForm'), mail = document.getElementById('jbUpdMail');
   const go = document.getElementById('jbUpdGo'), note = document.getElementById('jbUpdNote');
   const NOTE = note.textContent;
   const open = (on) => {
     pop.hidden = !on; btn.setAttribute('aria-expanded', on);
-    if (on) { note.textContent = NOTE; note.className = 'jb-pop-note'; setTimeout(() => mail.focus(), 0); }
+    if (on) { note.textContent = NOTE; note.className = 'jb-pop-note'; }
   };
   btn.addEventListener('click', (e) => { e.stopPropagation(); open(pop.hidden); });
   document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && e.target !== btn && !btn.contains(e.target)) open(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { open(false); btn.focus(); } }, true);
+  // links close the menu
+  pop.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => open(false)));
   // keep typing in the box from reaching the tool's keyboard shortcuts
   pop.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
   pop.addEventListener('keyup', (e) => e.stopPropagation());
