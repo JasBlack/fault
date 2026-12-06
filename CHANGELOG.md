@@ -2,7 +2,7 @@
 
 ## 1.17.0 — the eye menu
 
-- A new key at the right-hand end of the top bar, after guide / fullscreen / theme, carries the animated JAS.BLACK eye. It opens a small menu: **Stay in the loop** (an email sign-up for new tools and big Fault updates), **Like it?** (a tip on Ko-fi), and **jas.black**.
+- A new key at the right-hand end of the top bar, after guide / fullscreen / theme, carries the animated JAS.BLACK eye. It opens a small menu: **Stay in the loop** (an email sign-up for new tools and big Fault updates), **Tip on Ko-fi**, and **jas.black**.
 - Now and then, after a recording or still has been saved, a short note asks you to tag @jas___black if you post it (the 2nd save, then every 5th; it closes by itself). Nothing is added to the files.
 - Typing in the sign-up box never triggers Fault's keyboard shortcuts. The page's security policy now allows the one sign-up request to jas.black; nothing extra loads when the page opens.
 - On phones the hidden version number no longer takes up room in the top bar, so the top-bar message has the space it had before.
