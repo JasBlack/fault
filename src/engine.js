@@ -47,7 +47,7 @@ float texturePhase(vec2 p){float tm=time*(1.+crawl*14.),line=floor(p.y*SH)+2.*fl
 float texturePatch(vec2 p){float tm=time*(1.+crawl*14.);return mix(1.,.15+1.25*smoothstep(.22,.62,noise2(vec2(p.x*2.2,floor(p.y*SH)*.009)+tm*.012+11.)),disorder*.85);}
 // Selection: where the effect applies. A key taken from the source picture (a brightness band or a colour) and/or
 // a painted mask, both in picture space. With neither in use the whole picture is selected.
-uniform float keyMode,keyLow,keyHigh,keySoft,keyR,keyG,keyB,keyTol,maskPaint,maskInvert,lineWidth,lineSens,lightAngle,lightHeight,lightDepth,lightReach,lightSpin,lightDetail;
+uniform float keyMode,keyLow,keyHigh,keySoft,keyR,keyG,keyB,keyTol,maskPaint,maskInvert,lineWidth,lineSens,lightAngle,lightHeight,lightDepth,lightReach,lightSpin,lightDetail,lightMode,lightX,lightY,lightEdge,lightShow,shadeOn;
 float kl(sampler2D src,vec2 o){return dot(texture(src,clamp(o,0.,1.)).rgb,vec3(.299,.587,.114));}
 // Drawn lines: a pixel darker (or lighter) than the picture on both sides of it, in any direction. Big flat areas are not lines.
 float lineKey(sampler2D src,vec2 o){vec2 ts=vec2(textureSize(src,0));float c=kl(src,o),best=0.;
@@ -64,6 +64,8 @@ float selection(sampler2D src,sampler2D paint,vec2 fit,vec2 p){
  if(maskPaint>.5)sel=max(sel,texture(paint,clamp(p,0.,1.)).r);
  return mix(sel,1.-sel,maskInvert);
 }
+// Relighting: with the shadow key on, the mask also carries the bare shadow (green) and the extra light (blue).
+vec3 relit(vec3 c,sampler2D paint,vec2 p){if(shadeOn<.5||lightShow<=0.)return c;vec4 m=texture(paint,clamp(p,0.,1.));return c*(1.-lightShow*.6*m.g)*(1.+lightShow*.8*m.b);}
 vec3 yiq(vec3 c){return vec3(dot(c,vec3(.299,.587,.114)),dot(c,vec3(.596,-.274,-.322)),dot(c,vec3(.211,-.523,.312)));}
 vec3 rgb(vec3 c){return vec3(c.x+.956*c.y+.621*c.z,c.x-.272*c.y-.647*c.z,c.x-1.106*c.y+1.703*c.z);}
 `;
@@ -90,7 +92,7 @@ float encodeSignal(sampler2D s,vec2 p,vec2 fit,float own){
  p.x=fract(p.x);p.y=fract(p.y);
  if(p.x<.048&&p.x>.012)return -.4;
  if(p.x<.12){if(p.x>.065&&p.x<.102)return .17*cos(carrier(p));return 0.;}
- vec2 ip=vec2((p.x-.12)/.88,p.y);vec3 pic=picture(s,ip,fit);
+ vec2 ip=vec2((p.x-.12)/.88,p.y);vec3 pic=picture(s,ip,fit);if(own>.5)pic=relit(pic,paint,ip);
  // Cloak: inside the selection the picture is replaced by the picture a little to the side, so the subject
  // disappears into its background and only its outline and the signal errors give it away.
  if(own>.5&&cloak>0.&&(maskPaint>.5||keyMode>.5)){float m=cloak*selection(s,paint,fit,ip);if(m>0.)pic=mix(pic,cloakFill(s,ip,fit),m);}
@@ -289,31 +291,45 @@ void main(){
 uniform sampler2D mask;uniform vec2 trackSize;
 void main(){float m=0.;vec2 n=floor(trackSize/2.);for(int y=0;y<256;y++){if(float(y)>=n.y)break;for(int x=0;x<256;x++){if(float(x)>=n.x)break;m=max(m,texture(mask,(vec2(x,y)*2.+1.)/trackSize).r);}}frag=vec4(m,0,0,1);}`);
     this.plates=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.pk=0;
-    // Key 4, shadows from a light you place. The picture's brightness is read as a relief: bright stands up, dark lies low.
-    // First the relief, smoothed so that texture and grain do not count as shape. Then, for every point, is it in shadow:
-    // its slope faces away from the light, or something taller stands between it and the light. The result joins the
-    // painted mask, so every later stage treats it as a selection.
-    this.reliefs=this.target(this.tw,this.th);this.shades=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.sk=0;
+    // Key 4, light and shadow. A relief of the picture is made first: from its brightness (bright stands up, dark lies
+    // low), or from a height map the app supplies (a depth estimate, or the subject as a raised cut-out). It is smoothed
+    // so that grain does not count as shape. Then, for every point: is it in shadow, because its slope faces away from the
+    // light or because something taller stands between it and the light. The light is far away (one direction for the
+    // whole picture) or a lamp at a place on the picture. The result joins the painted mask (red), and keeps the bare
+    // shadow (green) and how much extra light a point catches (blue) for relighting.
+    this.reliefs=this.target(this.tw,this.th);this.shades=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.seam=this.target(this.tw*2,this.th*2);this.sk=0;
+    this.heightTex=this.texture();this.heightOn=0;this.otherTex=this.texture();this.otherOn=0;
     this.reliefProg=this.program(pre+`
-uniform sampler2D a;uniform vec2 fitA;
-void main(){vec2 o=(uv-.5)/fitA+.5,ts=vec2(textureSize(a,0)),px=vec2(ts.y/ts.x,1.)/1080.*(1.5+lightDetail*lightDetail*22.);float h=0.,w=0.;
- for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){float k=exp(-float(x*x+y*y)*.35);h+=k*kl(a,o+vec2(x,y)*px);w+=k;}
+uniform sampler2D a,heightMap;uniform vec2 fitA,outputSize;uniform float heightOn;
+float level(vec2 q){float l=kl(a,(q-.5)/fitA+.5);return heightOn>.5?texture(heightMap,clamp(q,0.,1.)).r:l;}
+void main(){vec2 px=vec2(outputSize.y/outputSize.x,1.)/1080.*(1.5+lightDetail*lightDetail*22.)*(heightOn>.5?.45:1.);float h=0.,w=0.;
+ for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){float k=exp(-float(x*x+y*y)*.35);h+=k*level(uv+vec2(x,y)*px);w+=k;}
  frag=vec4(h/w,0,0,1);}`);
     this.shadeProg=this.program(pre+`
-uniform sampler2D relief,paint,previous;uniform vec2 fitA;uniform float shadeFresh;
-float hgt(vec2 o){return texture(relief,clamp((o-.5)*fitA+.5,0.,1.)).r;}
+uniform sampler2D relief,paint,previous;uniform vec2 fitA,outputSize;uniform float shadeFresh,heightOn;
+float hgt(vec2 q){return texture(relief,clamp(q,0.,1.)).r;}
 void main(){vec2 o=(uv-.5)/fitA+.5;float base=maskPaint>.5?texture(paint,uv).r:0.;
  if(any(lessThan(o,vec2(0)))||any(greaterThan(o,vec2(1)))){frag=vec4(base,0,0,1);return;}
- vec2 ts=vec2(textureSize(relief,0))*fitA,px=vec2(ts.y/ts.x,1.)/1080.;float s=max(keySoft,.002);
- float an=radians(lightAngle)+time*lightSpin,el=radians(lightHeight),depth=6.+lightDepth*lightDepth*600.;vec2 L=vec2(cos(an),sin(an));
- float h0=hgt(o),e=3.+lightDetail*lightDetail*20.;
- vec2 g=vec2(hgt(o+vec2(px.x*e,0))-hgt(o-vec2(px.x*e,0)),hgt(o+vec2(0,px.y*e))-hgt(o-vec2(0,px.y*e)))/(2.*e);
+ vec2 px=vec2(outputSize.y/outputSize.x,1.)/1080.;float s=max(keySoft,.002),depth=(6.+lightDepth*lightDepth*600.)*(heightOn>.5?5.:1.),spin=time*lightSpin,t0=heightOn>.5?.4:1.;
+ vec2 L;float el,limit=1e5,fall=1.;
+ if(lightMode<.5){float an=radians(lightAngle)+spin;L=vec2(cos(an),sin(an));el=radians(lightHeight);}
+ else{vec2 lp=vec2(lightX,1.-lightY)-.5;float ar=outputSize.x/outputSize.y;vec2 q=vec2(lp.x*ar,lp.y);lp=vec2((q.x*cos(spin)-q.y*sin(spin))/ar,q.x*sin(spin)+q.y*cos(spin))+.5;
+  vec2 d=(lp-uv)/px;float dist=max(length(d),1.);L=d/dist;el=atan(tan(radians(lightHeight))*540.,dist);limit=dist;fall=1./(1.+dist*dist/360000.);}
+ float h0=hgt(uv),e=3.+lightDetail*lightDetail*20.;
+ vec2 g=vec2(hgt(uv+vec2(px.x*e,0))-hgt(uv-vec2(px.x*e,0)),hgt(uv+vec2(0,px.y*e))-hgt(uv-vec2(0,px.y*e)))/(2.*e);
  vec3 n=normalize(vec3(-g*depth,1.));float away=sin(el)-dot(n,vec3(L*cos(el),sin(el)));
- float att=smoothstep(.16,.2+.6*s,away);
- float rise=tan(el)/depth,reach=20.+lightReach*520.,thrown=0.;
- for(int i=1;i<=32;i++){float f=float(i)/32.,t=reach*f*f;thrown=max(thrown,smoothstep(.06,.07+.3*s,hgt(o+L*t*px)-h0-t*rise)*(1.-f*f*.5));}
- float sh=max(att,thrown);sh=mix(texture(previous,uv).g,sh,shadeFresh);
- frag=vec4(max(base,sh),sh,0,1);}`);
+ float att=smoothstep(.16*t0,.2*t0+.6*s,away);
+ float rise=tan(el)/depth,reach=min(20.+lightReach*520.,limit),thrown=0.;
+ for(int i=1;i<=32;i++){float f=float(i)/32.,t=reach*f*f;thrown=max(thrown,smoothstep(.06*t0,.07*t0+.3*s,hgt(uv+L*t*px)-h0-t*rise)*(1.-f*f*.5));}
+ float sh=max(att,thrown),lit=clamp(-away*2.5,0.,1.)*(1.-sh)*fall+(lightMode>.5?fall*.35*(1.-sh):0.);
+ vec4 was=texture(previous,uv);sh=mix(was.g,sh,shadeFresh);lit=mix(was.b,lit,shadeFresh);
+ frag=vec4(max(base,sh),sh,lit,1);}`);
+    // Shadow edge only: keep just the seam where light turns to shadow.
+    this.seamProg=this.program(pre+`
+uniform sampler2D shade,paint;uniform vec2 outputSize;
+void main(){vec2 px=vec2(outputSize.y/outputSize.x,1.)/1080.*max(lightEdge,.5);vec4 m=texture(shade,uv);float lo=m.g,hi=m.g;
+ for(int k=0;k<8;k++){float an=float(k)*.7854;float v=texture(shade,clamp(uv+vec2(cos(an),sin(an))*px,0.,1.)).g;lo=min(lo,v);hi=max(hi,v);}
+ float base=maskPaint>.5?texture(paint,uv).r:0.;frag=vec4(max(base,smoothstep(.25,.6,hi-lo)),m.g,m.b,1);}`);
     this.plateProg=this.program(pre+`
 uniform sampler2D a,paint,previous;uniform vec2 fitA;
 void main(){vec2 o=(uv-.5)/fitA+.5;vec3 c=vec3(0);if(all(greaterThanEqual(o,vec2(0)))&&all(lessThanEqual(o,vec2(1))))c=texture(a,o).rgb;
@@ -321,7 +337,7 @@ void main(){vec2 o=(uv-.5)/fitA+.5;vec3 c=vec3(0);if(all(greaterThanEqual(o,vec2
  frag=free>.5?vec4(mix(old.a>.01?old.rgb:c,c,.12),min(1.,old.a+.1)):old;}`);
     this.decoded=this.target(canvas.width,canvas.height);
     this.finish=this.program(pre+`
-uniform sampler2D decoded,previous,a,paint;uniform vec2 fitA;
+uniform sampler2D decoded,previous,a,paint,other;uniform vec2 fitA;uniform float otherOn;
 uniform float frameFeedback,zoom,rotation,scanlines,wet,bypass,contrast,scanDisp,scanCount,colorize,colorBands,colorShift,persist;
 void main(){
  vec3 c=texture(decoded,uv).rgb;vec2 p=uv-.5;float ang=rotation*.025;
@@ -343,11 +359,14 @@ void main(){
  c*=1.-scanlines*.24*(.5+.5*cos(uv.y*SH*2.*PI));
  vec2 orig=(uv-.5)/fitA+.5;vec3 clean=vec3(0);
  if(all(greaterThanEqual(orig,vec2(0)))&&all(lessThanEqual(orig,vec2(1))))clean=texture(a,orig).rgb;
+ clean=relit(clean,paint,uv);
+ // The other side: outside the selection a second look, rendered by a second engine, takes the place of the clean picture.
+ if(otherOn>.5)clean=texture(other,uv).rgb;
  c=mix(clean,c,wet*(1.-bypass)*selection(a,paint,fitA,uv));frag=vec4(clamp(c,0.,1.),1);
 }`);
     this.present=this.program(pre+`
 uniform sampler2D image,a,paint;uniform vec2 outputSize,fitA;
-uniform float sharpness,pixelSize,phosphor,wet,bypass,curve,bloom,grille,vignette,cool,shape,shapeK,maskView;
+uniform float sharpness,pixelSize,phosphor,wet,bypass,curve,bloom,grille,vignette,cool,shape,shapeK,maskView,rawOut;
 uniform float crt,mask,beam,lines,focus,halation,cylinder,vivid,glass,mono,picture,black,monoTint,converge;
 // ---- Cathode-ray tube model. Everything here works in linear light, the way the tube does. ----
 // The gun's light output rises as roughly the 2.4th power of the signal voltage.
@@ -417,6 +436,7 @@ vec3 sharpen(vec2 p){
  return clamp(c+clamp(c-n,vec3(-.18),vec3(.18))*sharpness,0.,1.);
 }
 void main(){
+ if(rawOut>.5){frag=vec4(texture(image,uv).rgb,1);return;}
  float amount=wet*(1.-bypass),whole=amount;
  // Tube glass: the picture bulges, so its edges bow and the corners fall off the screen.
  vec2 g=uv*2.-1.;g.x*=shapeK;float k=curve*amount*.11;
@@ -460,12 +480,14 @@ void main(){
   // samples per line scale with the frame, so a portrait picture has the same scanline and carrier density as 16:9.
   signalSize(w,h){const q=this.quality||1,m=this.maxTex||4096;this.sw=Math.min(m,Math.round(2048*w/1920));this.sh=Math.min(m,Math.round(576*h/1080));this.tw=Math.max(2,Math.round(w/4/q));this.th=Math.max(2,Math.round(h/4/q));}
   resize(w,h,force){if(!force&&w===this.canvas.width&&h===this.canvas.height)return false;const g=this.gl,drop=t=>{g.deleteTexture(t.texture);g.deleteFramebuffer(t.fbo);};
-   for(const t of[this.reliefs,...this.shades,this.raw,...this.bent,...this.locks,...this.frames,this.decoded,this.comp,...this.tracks,...this.plates])drop(t);
+   for(const t of[this.reliefs,...this.shades,this.seam,this.raw,...this.bent,...this.locks,...this.frames,this.decoded,this.comp,...this.tracks,...this.plates])drop(t);
    this.canvas.width=w;this.canvas.height=h;this.signalSize(w,h);
    this.raw=this.target(this.sw,this.sh);this.bent=[this.target(this.sw,this.sh),this.target(this.sw,this.sh)];this.locks=[this.target(1,this.sh),this.target(1,this.sh)];
-   this.frames=[this.target(w,h),this.target(w,h)];this.decoded=this.target(w,h);this.comp=this.target(w,h);this.tracks=[this.target(this.tw,this.th),this.target(this.tw,this.th)];this.plates=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.reliefs=this.target(this.tw,this.th);this.shades=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.shadeLive=0;this.trackSeed=1;this.clear();return true;}
+   this.frames=[this.target(w,h),this.target(w,h)];this.decoded=this.target(w,h);this.comp=this.target(w,h);this.tracks=[this.target(this.tw,this.th),this.target(this.tw,this.th)];this.plates=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.reliefs=this.target(this.tw,this.th);this.shades=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.shadeLive=0;this.seam=this.target(this.tw*2,this.th*2);this.trackSeed=1;this.clear();return true;}
   setTrack(lut){if(lut)this.upload(this.lutTex,lut);this.trackOn=lut?1:0;this.trackSeed=1;}
   clearPlate(){const g=this.gl;g.clearColor(0,0,0,0);for(const t of this.plates){g.bindFramebuffer(g.FRAMEBUFFER,t.fbo);g.clear(g.COLOR_BUFFER_BIT);}g.clearColor(0,0,0,1);}
+  setHeight(canvas){if(canvas)this.upload(this.heightTex,canvas);this.heightOn=canvas?1:0;}
+  setOther(canvas){if(canvas)this.upload(this.otherTex,canvas);this.otherOn=canvas?1:0;}
   setMask(canvas){if(canvas)this.upload(this.maskTex,canvas);this.maskActive=canvas?1:0;}
   upload(texture,source){const g=this.gl;g.bindTexture(g.TEXTURE_2D,texture);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,source);}
   pass(program,target,textures,values){const g=this.gl;g.bindFramebuffer(g.FRAMEBUFFER,target?target.fbo:null);g.viewport(0,0,target?target.w:this.canvas.width,target?target.h:this.canvas.height);g.useProgram(program.p);let unit=0;for(const [name,tex]of Object.entries(textures)){g.activeTexture(g.TEXTURE0+unit);g.bindTexture(g.TEXTURE_2D,tex);if(program.loc[name]!=null)g.uniform1i(program.loc[name],unit);unit++;}for(const [name,v]of Object.entries(values)){const l=program.loc[name];if(l==null)continue;if(v instanceof Float32Array){const t=program.types[name];t===g.FLOAT_VEC4?g.uniform4fv(l,v):t===g.FLOAT_VEC3?g.uniform3fv(l,v):t===g.FLOAT_VEC2?g.uniform2fv(l,v):g.uniform1fv(l,v);}else if(Array.isArray(v))g.uniform2fv(l,v);else if(typeof v==='number')g.uniform1f(l,v);}g.drawArrays(g.TRIANGLES,0,3);}
@@ -475,13 +497,13 @@ void main(){
     this.upload(this.inputA,a);this.upload(this.inputB,b);
     const q=this.quality||1,v={...values,scanCount:(values.scanCount||110)*q,shapeK,sig:[this.sw,this.sh],trackSize:[this.tw,this.th],lines:(values.lines||288)*this.canvas.height/1080,maskPaint:this.maskActive,time,dt,fitA:fit(a),fitB:fit(b),outputSize:[this.canvas.width,this.canvas.height]},i=this.frame%2,j=1-i;
     let paint=this.maskTex;if(this.trackOn&&this.maskActive&&values.trackFollow>.5){const n=this.tk++%2;this.pass(this.track,this.tracks[n],{a:this.inputA,lut:this.lutTex,previous:this.tracks[1-n].texture,seedMask:this.maskTex,found:this.found.texture},{...v,seed:this.trackSeed});this.trackSeed=0;paint=this.tracks[n].texture;this.pass(this.presence,this.found,{mask:paint},v);}else this.trackSeed=1;
-    if(values.keyMode>3.5){this.pass(this.reliefProg,this.reliefs,{a:this.inputA},v);const n=++this.sk%2;this.pass(this.shadeProg,this.shades[n],{relief:this.reliefs.texture,paint,previous:this.shades[1-n].texture},{...v,shadeFresh:this.shadeLive?.65:1});this.shadeLive=1;paint=this.shades[n].texture;v.maskPaint=1;}else this.shadeLive=0;
+    v.shadeOn=0;v.otherOn=this.otherOn;if(values.keyMode>3.5){this.pass(this.reliefProg,this.reliefs,{a:this.inputA,heightMap:this.heightTex},{...v,heightOn:this.heightOn});const n=++this.sk%2;this.pass(this.shadeProg,this.shades[n],{relief:this.reliefs.texture,paint,previous:this.shades[1-n].texture},{...v,heightOn:this.heightOn,shadeFresh:this.shadeLive?.65:1});this.shadeLive=1;let shade=this.shades[n].texture;if((values.lightEdge||0)>0){this.pass(this.seamProg,this.seam,{shade,paint},v);shade=this.seam.texture;}paint=shade;v.maskPaint=1;v.shadeOn=1;}else this.shadeLive=0;
     let plate=this.plates[this.pk%2].texture;if((values.cloak||0)>0&&this.maskActive||((values.cloak||0)>0&&values.keyMode>.5)){const n=++this.pk%2;this.pass(this.plateProg,this.plates[n],{a:this.inputA,paint,previous:this.plates[1-n].texture},v);plate=this.plates[n].texture;}
     this.pass(this.encode,this.raw,{a:this.inputA,b:this.inputB,paint,plate},v);
     this.pass(this.bend,this.bent[i],{raw:this.raw.texture,previous:this.bent[j].texture},v);
     this.pass(this.receiver,this.locks[i],{signal:this.bent[i].texture,previous:this.locks[j].texture},v);
     this.pass(this.decode,this.decoded,{signal:this.bent[i].texture,locks:this.locks[i].texture,a:this.inputA},v);
-    this.pass(this.finish,this.frames[i],{decoded:this.decoded.texture,previous:this.frames[j].texture,a:this.inputA,paint},v);
+    this.pass(this.finish,this.frames[i],{decoded:this.decoded.texture,previous:this.frames[j].texture,a:this.inputA,paint,other:this.otherTex},v);
     let shown=this.frames[i].texture;if(this.layers){this.pass(this.parts,this.comp,{image:shown,a:this.inputA},{...v,...this.layers});shown=this.comp.texture;}
     this.pass(this.present,null,{image:shown,a:this.inputA,paint},v);this.frame++;
   }

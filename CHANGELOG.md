@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.18.0 — light and shadow
+
+- **Mask key 4 · shadows.** Place a light and the effect lands where its shadows fall; *invert* puts it on the lit side. FAULT reads the picture as a relief and works out which parts face away from the light or sit behind something taller.
+- **Where the light is:** far away (one direction for the whole picture), a lamp on the picture, under the pointer, or at the brightest point of the frame. The **place light** tool on the mask tab puts the lamp where you press or drag. *Light orbit* makes it circle on its own.
+- **What the shape is taken from:** the picture's brightness (instant), the subject as a raised cut-out (it throws one clean shadow on its background), or **real depth** from a depth model. The depth model is a 27 MB download the first time and updates a few times a second, so shadows trail fast movement.
+- **Shadow edge only** keeps just the seam between light and shadow. **Show the light** darkens the shadows and brightens the lit side in the picture itself.
+- **Outside the selection** (mask tab) can show a second look in place of the clean picture, with any mask. Everything is rendered twice, so it is slower. A painted selection that follows video is not followed by the second look.
+
 ## 1.17.0 — the eye menu
 
 - A new key at the right-hand end of the top bar, after guide / fullscreen / theme, carries the animated JAS.BLACK eye. It opens a small menu: **Stay in the loop** (an email sign-up for new tools and big Fault updates), **Tip on Ko-fi**, and **jas.black**.

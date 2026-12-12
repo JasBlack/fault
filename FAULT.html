@@ -170,10 +170,13 @@ a.jb-mi:hover,a.jb-mi:focus-visible{background:var(--key,#222326);outline:none}
 dialog{max-height:calc(100dvh - 32px);overscroll-behavior:contain}
 #guide .close{position:sticky;top:0;float:right;margin:-18px -18px 0 8px;z-index:2;background:var(--key);border:1px solid var(--keyline);width:32px;height:32px;padding:0;border-radius:9px}
 @media (max-width:600px){dialog{width:calc(100vw - 24px);max-width:none;padding:24px 20px}#guide .close{margin:-12px -8px 0 8px}dialog h1{font-size:22px}}
+
+.other-side{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:var(--muted)}.other-side select{flex:0 1 58%;min-width:0}
+body.selecting #monitor{touch-action:none}
 </style></head>
 <body data-ui="dark">
 <header>
- <div class="header-left"><div class="brandbox"><span class="brand">FAULT</span><span class="brand-ver">v1.17.0</span></div><div class="status"><span><i class="led"></i>live</span><span class="rec-status"><i class="led off"></i>rec</span></div><div id="toast" role="status" aria-live="polite"><i class="busy" aria-hidden="true"><b></b><b></b><b></b></i><span class="msg"></span></div></div>
+ <div class="header-left"><div class="brandbox"><span class="brand">FAULT</span><span class="brand-ver">v1.18.0</span></div><div class="status"><span><i class="led"></i>live</span><span class="rec-status"><i class="led off"></i>rec</span></div><div id="toast" role="status" aria-live="polite"><i class="busy" aria-hidden="true"><b></b><b></b><b></b></i><span class="msg"></span></div></div>
  <div class="transport"><button class="primary open-key" id="loadA">open image / video</button><button id="camera" class="camera-key" aria-pressed="false" title="Use your camera as the source">live cam</button><button id="record" class="record-key" title="Record: saves a picture, or records a video from start to end"><span class="rec-dot"></span>record</button></div>
  <div class="header-right"><button id="help" title="How to use FAULT">guide</button><button id="fullscreen" class="icon-key" title="Fullscreen output" aria-label="Fullscreen output"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg></button><button id="theme" class="icon-key" title="Light / dark" aria-label="Switch to light theme"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7 .8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg></button><span class="jb-menu-wrap"> <button type="button" class="icon-key jb-eye-btn" id="jbEyeBtn" aria-haspopup="true" aria-expanded="false" aria-controls="jbMenu" title="jas.black: updates, support"> <svg viewBox="4 4 56 56" aria-hidden="true"> <defs> <linearGradient id="jbeAr" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse"><stop offset=".14" stop-color="#9a37ff"/><stop offset=".42" stop-color="#c855f5"/><stop offset=".74" stop-color="#3dfea0"/><stop offset=".95" stop-color="#74ffbb"/></linearGradient> <linearGradient id="jbeIr" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse"><stop offset=".15" stop-color="#922cff"/><stop offset=".45" stop-color="#c855f5"/><stop offset=".85" stop-color="#3dfea0"/></linearGradient> <radialGradient id="jbeHz" cx="32" cy="32" r="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a142ff" stop-opacity=".75"/><stop offset=".55" stop-color="#6a2cff" stop-opacity=".2"/><stop offset="1" stop-color="#6a2cff" stop-opacity="0"/></radialGradient> <clipPath id="jbeAl"><path d="M20 32 Q32 20 44 32 Q32 44 20 32Z"/></clipPath> </defs> <circle class="jbe-glow" cx="32" cy="32" r="30" fill="url(#jbeHz)"/> <g class="jbe-arms"> <g transform="rotate(30 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g> <g transform="rotate(90 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g> <g transform="rotate(150 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g> <g transform="rotate(210 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g> <g transform="rotate(270 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g> <g transform="rotate(330 32 32)"><path class="jbe-arm" d="M32 17 C30 11.5 32.5 7 36.5 7.5 C39.5 8 39.5 11.5 37 12" stroke="url(#jbeAr)" stroke-width="3.4" stroke-linecap="round" fill="none"/></g> </g> <circle cx="32" cy="32" r="14.5" fill="none" stroke="#e4dcff" stroke-opacity=".4"/> <path d="M20 32 Q32 20 44 32 Q32 44 20 32Z" fill="#f1edff"/> <g clip-path="url(#jbeAl)"><circle cx="32" cy="32" r="5.8" fill="url(#jbeIr)"/><circle cx="32" cy="32" r="2.6" fill="#050506"/><circle cx="34.3" cy="29.8" r="1.1" fill="#fff"/></g> <path d="M20 32 Q32 20 44 32 Q32 44 20 32Z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/> </svg> </button> <div class="jb-menu" id="jbMenu" role="menu" hidden> <div class="jb-mi jb-mi-h"><svg class="jb-ic jb-mail" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Stay in the loop<small>I&rsquo;ll write occasionally, when there&rsquo;s something new</small></span></div> <form class="jb-pop-row" id="jbUpdForm" novalidate> <input type="email" id="jbUpdMail" name="email" placeholder="your email" autocomplete="email" maxlength="254" required aria-label="Your email"> <button type="submit" class="jb-go" id="jbUpdGo">join</button> </form> <p class="jb-pop-note" id="jbUpdNote"></p> <hr> <a class="jb-mi" role="menuitem" href="https://ko-fi.com/jasblack" target="_blank" rel="noopener"><svg class="jb-ic jb-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/></svg><span>Tip on Ko-fi<small>your support helps me build the next one</small></span></a> <a class="jb-mi" role="menuitem" href="https://jas.black/" target="_blank" rel="noopener"><svg class="jb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>jas.black<small>see what else I make</small></span></a> </div> </span></div>
 </header>
@@ -202,7 +205,7 @@ dialog{max-height:calc(100dvh - 32px);overscroll-behavior:contain}
 <strong>Break:</strong> mix in a second signal (the interferer: <em>+ clip</em>, <em>bars</em> or <em>none</em>), release the receiver lock, bend lines and roll the picture.<br>
 <strong>Display:</strong> sharpness, the video-synth <em>scan processor</em> and <em>colouriser</em>, frame feedback, colour, and <em>colour cleanup</em> to remove rainbow speckle.<br>
 <strong>Tube:</strong> choose the set the picture is shown on (Sony PVM, Trinitron TV, slot mask, dot mask, mono) and adjust its mask, scanline beam, contrast, white point, glow and glass. <em>Carrier texture</em> adds the herringbone dot pattern.<br>
-<strong>Mask:</strong> put the effect on part of the picture. Key it by brightness or a picked colour, or click the picture with <em>smart select</em> or the <em>colour wand</em> (Alt-click removes). On video the selection follows its subject by colour. <em>Subject</em> finds the main person, animal or object automatically in every frame, and <em>cloak</em> fills the selection with the background beside it (try the <em>analog error</em> look). <em>Show mask</em> tints the affected area purple.<br>
+<strong>Mask:</strong> put the effect on part of the picture. Key it by brightness or a picked colour, by the shadows of a light you place (key 4, with the <em>place light</em> tool), or click the picture with <em>smart select</em> or the <em>colour wand</em> (Alt-click removes). On video the selection follows its subject by colour. <em>Subject</em> finds the main person, animal or object automatically in every frame, and <em>cloak</em> fills the selection with the background beside it (try the <em>analog error</em> look). <em>Show mask</em> tints the affected area purple.<br>
 <strong>Parts:</strong> split any picture or video into ten parts by colour and place. Click a part, then give it its own effect amount, size, position and colour shift. The parts follow the video.</p>
 <h3>Record</h3>
 <p><strong>Record</strong> saves a picture as a PNG at once. With the camera it records until you press stop. With a video it rewinds, records the clip from start to end and downloads it as an MP4. <strong>Record live</strong>, in the recording panel, records from now until you press stop. There is no audio. The output keeps the shape of your source, so 9:16 stays 9:16.</p>
@@ -2165,7 +2168,7 @@ float texturePhase(vec2 p){float tm=time*(1.+crawl*14.),line=floor(p.y*SH)+2.*fl
 float texturePatch(vec2 p){float tm=time*(1.+crawl*14.);return mix(1.,.15+1.25*smoothstep(.22,.62,noise2(vec2(p.x*2.2,floor(p.y*SH)*.009)+tm*.012+11.)),disorder*.85);}
 // Selection: where the effect applies. A key taken from the source picture (a brightness band or a colour) and/or
 // a painted mask, both in picture space. With neither in use the whole picture is selected.
-uniform float keyMode,keyLow,keyHigh,keySoft,keyR,keyG,keyB,keyTol,maskPaint,maskInvert,lineWidth,lineSens,lightAngle,lightHeight,lightDepth,lightReach,lightSpin,lightDetail;
+uniform float keyMode,keyLow,keyHigh,keySoft,keyR,keyG,keyB,keyTol,maskPaint,maskInvert,lineWidth,lineSens,lightAngle,lightHeight,lightDepth,lightReach,lightSpin,lightDetail,lightMode,lightX,lightY,lightEdge,lightShow,shadeOn;
 float kl(sampler2D src,vec2 o){return dot(texture(src,clamp(o,0.,1.)).rgb,vec3(.299,.587,.114));}
 // Drawn lines: a pixel darker (or lighter) than the picture on both sides of it, in any direction. Big flat areas are not lines.
 float lineKey(sampler2D src,vec2 o){vec2 ts=vec2(textureSize(src,0));float c=kl(src,o),best=0.;
@@ -2182,6 +2185,8 @@ float selection(sampler2D src,sampler2D paint,vec2 fit,vec2 p){
  if(maskPaint>.5)sel=max(sel,texture(paint,clamp(p,0.,1.)).r);
  return mix(sel,1.-sel,maskInvert);
 }
+// Relighting: with the shadow key on, the mask also carries the bare shadow (green) and the extra light (blue).
+vec3 relit(vec3 c,sampler2D paint,vec2 p){if(shadeOn<.5||lightShow<=0.)return c;vec4 m=texture(paint,clamp(p,0.,1.));return c*(1.-lightShow*.6*m.g)*(1.+lightShow*.8*m.b);}
 vec3 yiq(vec3 c){return vec3(dot(c,vec3(.299,.587,.114)),dot(c,vec3(.596,-.274,-.322)),dot(c,vec3(.211,-.523,.312)));}
 vec3 rgb(vec3 c){return vec3(c.x+.956*c.y+.621*c.z,c.x-.272*c.y-.647*c.z,c.x-1.106*c.y+1.703*c.z);}
 `;
@@ -2208,7 +2213,7 @@ float encodeSignal(sampler2D s,vec2 p,vec2 fit,float own){
  p.x=fract(p.x);p.y=fract(p.y);
  if(p.x<.048&&p.x>.012)return -.4;
  if(p.x<.12){if(p.x>.065&&p.x<.102)return .17*cos(carrier(p));return 0.;}
- vec2 ip=vec2((p.x-.12)/.88,p.y);vec3 pic=picture(s,ip,fit);
+ vec2 ip=vec2((p.x-.12)/.88,p.y);vec3 pic=picture(s,ip,fit);if(own>.5)pic=relit(pic,paint,ip);
  // Cloak: inside the selection the picture is replaced by the picture a little to the side, so the subject
  // disappears into its background and only its outline and the signal errors give it away.
  if(own>.5&&cloak>0.&&(maskPaint>.5||keyMode>.5)){float m=cloak*selection(s,paint,fit,ip);if(m>0.)pic=mix(pic,cloakFill(s,ip,fit),m);}
@@ -2407,31 +2412,45 @@ void main(){
 uniform sampler2D mask;uniform vec2 trackSize;
 void main(){float m=0.;vec2 n=floor(trackSize/2.);for(int y=0;y<256;y++){if(float(y)>=n.y)break;for(int x=0;x<256;x++){if(float(x)>=n.x)break;m=max(m,texture(mask,(vec2(x,y)*2.+1.)/trackSize).r);}}frag=vec4(m,0,0,1);}`);
     this.plates=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.pk=0;
-    // Key 4, shadows from a light you place. The picture's brightness is read as a relief: bright stands up, dark lies low.
-    // First the relief, smoothed so that texture and grain do not count as shape. Then, for every point, is it in shadow:
-    // its slope faces away from the light, or something taller stands between it and the light. The result joins the
-    // painted mask, so every later stage treats it as a selection.
-    this.reliefs=this.target(this.tw,this.th);this.shades=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.sk=0;
+    // Key 4, light and shadow. A relief of the picture is made first: from its brightness (bright stands up, dark lies
+    // low), or from a height map the app supplies (a depth estimate, or the subject as a raised cut-out). It is smoothed
+    // so that grain does not count as shape. Then, for every point: is it in shadow, because its slope faces away from the
+    // light or because something taller stands between it and the light. The light is far away (one direction for the
+    // whole picture) or a lamp at a place on the picture. The result joins the painted mask (red), and keeps the bare
+    // shadow (green) and how much extra light a point catches (blue) for relighting.
+    this.reliefs=this.target(this.tw,this.th);this.shades=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.seam=this.target(this.tw*2,this.th*2);this.sk=0;
+    this.heightTex=this.texture();this.heightOn=0;this.otherTex=this.texture();this.otherOn=0;
     this.reliefProg=this.program(pre+`
-uniform sampler2D a;uniform vec2 fitA;
-void main(){vec2 o=(uv-.5)/fitA+.5,ts=vec2(textureSize(a,0)),px=vec2(ts.y/ts.x,1.)/1080.*(1.5+lightDetail*lightDetail*22.);float h=0.,w=0.;
- for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){float k=exp(-float(x*x+y*y)*.35);h+=k*kl(a,o+vec2(x,y)*px);w+=k;}
+uniform sampler2D a,heightMap;uniform vec2 fitA,outputSize;uniform float heightOn;
+float level(vec2 q){float l=kl(a,(q-.5)/fitA+.5);return heightOn>.5?texture(heightMap,clamp(q,0.,1.)).r:l;}
+void main(){vec2 px=vec2(outputSize.y/outputSize.x,1.)/1080.*(1.5+lightDetail*lightDetail*22.)*(heightOn>.5?.45:1.);float h=0.,w=0.;
+ for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){float k=exp(-float(x*x+y*y)*.35);h+=k*level(uv+vec2(x,y)*px);w+=k;}
  frag=vec4(h/w,0,0,1);}`);
     this.shadeProg=this.program(pre+`
-uniform sampler2D relief,paint,previous;uniform vec2 fitA;uniform float shadeFresh;
-float hgt(vec2 o){return texture(relief,clamp((o-.5)*fitA+.5,0.,1.)).r;}
+uniform sampler2D relief,paint,previous;uniform vec2 fitA,outputSize;uniform float shadeFresh,heightOn;
+float hgt(vec2 q){return texture(relief,clamp(q,0.,1.)).r;}
 void main(){vec2 o=(uv-.5)/fitA+.5;float base=maskPaint>.5?texture(paint,uv).r:0.;
  if(any(lessThan(o,vec2(0)))||any(greaterThan(o,vec2(1)))){frag=vec4(base,0,0,1);return;}
- vec2 ts=vec2(textureSize(relief,0))*fitA,px=vec2(ts.y/ts.x,1.)/1080.;float s=max(keySoft,.002);
- float an=radians(lightAngle)+time*lightSpin,el=radians(lightHeight),depth=6.+lightDepth*lightDepth*600.;vec2 L=vec2(cos(an),sin(an));
- float h0=hgt(o),e=3.+lightDetail*lightDetail*20.;
- vec2 g=vec2(hgt(o+vec2(px.x*e,0))-hgt(o-vec2(px.x*e,0)),hgt(o+vec2(0,px.y*e))-hgt(o-vec2(0,px.y*e)))/(2.*e);
+ vec2 px=vec2(outputSize.y/outputSize.x,1.)/1080.;float s=max(keySoft,.002),depth=(6.+lightDepth*lightDepth*600.)*(heightOn>.5?5.:1.),spin=time*lightSpin,t0=heightOn>.5?.4:1.;
+ vec2 L;float el,limit=1e5,fall=1.;
+ if(lightMode<.5){float an=radians(lightAngle)+spin;L=vec2(cos(an),sin(an));el=radians(lightHeight);}
+ else{vec2 lp=vec2(lightX,1.-lightY)-.5;float ar=outputSize.x/outputSize.y;vec2 q=vec2(lp.x*ar,lp.y);lp=vec2((q.x*cos(spin)-q.y*sin(spin))/ar,q.x*sin(spin)+q.y*cos(spin))+.5;
+  vec2 d=(lp-uv)/px;float dist=max(length(d),1.);L=d/dist;el=atan(tan(radians(lightHeight))*540.,dist);limit=dist;fall=1./(1.+dist*dist/360000.);}
+ float h0=hgt(uv),e=3.+lightDetail*lightDetail*20.;
+ vec2 g=vec2(hgt(uv+vec2(px.x*e,0))-hgt(uv-vec2(px.x*e,0)),hgt(uv+vec2(0,px.y*e))-hgt(uv-vec2(0,px.y*e)))/(2.*e);
  vec3 n=normalize(vec3(-g*depth,1.));float away=sin(el)-dot(n,vec3(L*cos(el),sin(el)));
- float att=smoothstep(.16,.2+.6*s,away);
- float rise=tan(el)/depth,reach=20.+lightReach*520.,thrown=0.;
- for(int i=1;i<=32;i++){float f=float(i)/32.,t=reach*f*f;thrown=max(thrown,smoothstep(.06,.07+.3*s,hgt(o+L*t*px)-h0-t*rise)*(1.-f*f*.5));}
- float sh=max(att,thrown);sh=mix(texture(previous,uv).g,sh,shadeFresh);
- frag=vec4(max(base,sh),sh,0,1);}`);
+ float att=smoothstep(.16*t0,.2*t0+.6*s,away);
+ float rise=tan(el)/depth,reach=min(20.+lightReach*520.,limit),thrown=0.;
+ for(int i=1;i<=32;i++){float f=float(i)/32.,t=reach*f*f;thrown=max(thrown,smoothstep(.06*t0,.07*t0+.3*s,hgt(uv+L*t*px)-h0-t*rise)*(1.-f*f*.5));}
+ float sh=max(att,thrown),lit=clamp(-away*2.5,0.,1.)*(1.-sh)*fall+(lightMode>.5?fall*.35*(1.-sh):0.);
+ vec4 was=texture(previous,uv);sh=mix(was.g,sh,shadeFresh);lit=mix(was.b,lit,shadeFresh);
+ frag=vec4(max(base,sh),sh,lit,1);}`);
+    // Shadow edge only: keep just the seam where light turns to shadow.
+    this.seamProg=this.program(pre+`
+uniform sampler2D shade,paint;uniform vec2 outputSize;
+void main(){vec2 px=vec2(outputSize.y/outputSize.x,1.)/1080.*max(lightEdge,.5);vec4 m=texture(shade,uv);float lo=m.g,hi=m.g;
+ for(int k=0;k<8;k++){float an=float(k)*.7854;float v=texture(shade,clamp(uv+vec2(cos(an),sin(an))*px,0.,1.)).g;lo=min(lo,v);hi=max(hi,v);}
+ float base=maskPaint>.5?texture(paint,uv).r:0.;frag=vec4(max(base,smoothstep(.25,.6,hi-lo)),m.g,m.b,1);}`);
     this.plateProg=this.program(pre+`
 uniform sampler2D a,paint,previous;uniform vec2 fitA;
 void main(){vec2 o=(uv-.5)/fitA+.5;vec3 c=vec3(0);if(all(greaterThanEqual(o,vec2(0)))&&all(lessThanEqual(o,vec2(1))))c=texture(a,o).rgb;
@@ -2439,7 +2458,7 @@ void main(){vec2 o=(uv-.5)/fitA+.5;vec3 c=vec3(0);if(all(greaterThanEqual(o,vec2
  frag=free>.5?vec4(mix(old.a>.01?old.rgb:c,c,.12),min(1.,old.a+.1)):old;}`);
     this.decoded=this.target(canvas.width,canvas.height);
     this.finish=this.program(pre+`
-uniform sampler2D decoded,previous,a,paint;uniform vec2 fitA;
+uniform sampler2D decoded,previous,a,paint,other;uniform vec2 fitA;uniform float otherOn;
 uniform float frameFeedback,zoom,rotation,scanlines,wet,bypass,contrast,scanDisp,scanCount,colorize,colorBands,colorShift,persist;
 void main(){
  vec3 c=texture(decoded,uv).rgb;vec2 p=uv-.5;float ang=rotation*.025;
@@ -2461,11 +2480,14 @@ void main(){
  c*=1.-scanlines*.24*(.5+.5*cos(uv.y*SH*2.*PI));
  vec2 orig=(uv-.5)/fitA+.5;vec3 clean=vec3(0);
  if(all(greaterThanEqual(orig,vec2(0)))&&all(lessThanEqual(orig,vec2(1))))clean=texture(a,orig).rgb;
+ clean=relit(clean,paint,uv);
+ // The other side: outside the selection a second look, rendered by a second engine, takes the place of the clean picture.
+ if(otherOn>.5)clean=texture(other,uv).rgb;
  c=mix(clean,c,wet*(1.-bypass)*selection(a,paint,fitA,uv));frag=vec4(clamp(c,0.,1.),1);
 }`);
     this.present=this.program(pre+`
 uniform sampler2D image,a,paint;uniform vec2 outputSize,fitA;
-uniform float sharpness,pixelSize,phosphor,wet,bypass,curve,bloom,grille,vignette,cool,shape,shapeK,maskView;
+uniform float sharpness,pixelSize,phosphor,wet,bypass,curve,bloom,grille,vignette,cool,shape,shapeK,maskView,rawOut;
 uniform float crt,mask,beam,lines,focus,halation,cylinder,vivid,glass,mono,picture,black,monoTint,converge;
 // ---- Cathode-ray tube model. Everything here works in linear light, the way the tube does. ----
 // The gun's light output rises as roughly the 2.4th power of the signal voltage.
@@ -2535,6 +2557,7 @@ vec3 sharpen(vec2 p){
  return clamp(c+clamp(c-n,vec3(-.18),vec3(.18))*sharpness,0.,1.);
 }
 void main(){
+ if(rawOut>.5){frag=vec4(texture(image,uv).rgb,1);return;}
  float amount=wet*(1.-bypass),whole=amount;
  // Tube glass: the picture bulges, so its edges bow and the corners fall off the screen.
  vec2 g=uv*2.-1.;g.x*=shapeK;float k=curve*amount*.11;
@@ -2578,12 +2601,14 @@ void main(){
   // samples per line scale with the frame, so a portrait picture has the same scanline and carrier density as 16:9.
   signalSize(w,h){const q=this.quality||1,m=this.maxTex||4096;this.sw=Math.min(m,Math.round(2048*w/1920));this.sh=Math.min(m,Math.round(576*h/1080));this.tw=Math.max(2,Math.round(w/4/q));this.th=Math.max(2,Math.round(h/4/q));}
   resize(w,h,force){if(!force&&w===this.canvas.width&&h===this.canvas.height)return false;const g=this.gl,drop=t=>{g.deleteTexture(t.texture);g.deleteFramebuffer(t.fbo);};
-   for(const t of[this.reliefs,...this.shades,this.raw,...this.bent,...this.locks,...this.frames,this.decoded,this.comp,...this.tracks,...this.plates])drop(t);
+   for(const t of[this.reliefs,...this.shades,this.seam,this.raw,...this.bent,...this.locks,...this.frames,this.decoded,this.comp,...this.tracks,...this.plates])drop(t);
    this.canvas.width=w;this.canvas.height=h;this.signalSize(w,h);
    this.raw=this.target(this.sw,this.sh);this.bent=[this.target(this.sw,this.sh),this.target(this.sw,this.sh)];this.locks=[this.target(1,this.sh),this.target(1,this.sh)];
-   this.frames=[this.target(w,h),this.target(w,h)];this.decoded=this.target(w,h);this.comp=this.target(w,h);this.tracks=[this.target(this.tw,this.th),this.target(this.tw,this.th)];this.plates=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.reliefs=this.target(this.tw,this.th);this.shades=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.shadeLive=0;this.trackSeed=1;this.clear();return true;}
+   this.frames=[this.target(w,h),this.target(w,h)];this.decoded=this.target(w,h);this.comp=this.target(w,h);this.tracks=[this.target(this.tw,this.th),this.target(this.tw,this.th)];this.plates=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.reliefs=this.target(this.tw,this.th);this.shades=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.shadeLive=0;this.seam=this.target(this.tw*2,this.th*2);this.trackSeed=1;this.clear();return true;}
   setTrack(lut){if(lut)this.upload(this.lutTex,lut);this.trackOn=lut?1:0;this.trackSeed=1;}
   clearPlate(){const g=this.gl;g.clearColor(0,0,0,0);for(const t of this.plates){g.bindFramebuffer(g.FRAMEBUFFER,t.fbo);g.clear(g.COLOR_BUFFER_BIT);}g.clearColor(0,0,0,1);}
+  setHeight(canvas){if(canvas)this.upload(this.heightTex,canvas);this.heightOn=canvas?1:0;}
+  setOther(canvas){if(canvas)this.upload(this.otherTex,canvas);this.otherOn=canvas?1:0;}
   setMask(canvas){if(canvas)this.upload(this.maskTex,canvas);this.maskActive=canvas?1:0;}
   upload(texture,source){const g=this.gl;g.bindTexture(g.TEXTURE_2D,texture);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,source);}
   pass(program,target,textures,values){const g=this.gl;g.bindFramebuffer(g.FRAMEBUFFER,target?target.fbo:null);g.viewport(0,0,target?target.w:this.canvas.width,target?target.h:this.canvas.height);g.useProgram(program.p);let unit=0;for(const [name,tex]of Object.entries(textures)){g.activeTexture(g.TEXTURE0+unit);g.bindTexture(g.TEXTURE_2D,tex);if(program.loc[name]!=null)g.uniform1i(program.loc[name],unit);unit++;}for(const [name,v]of Object.entries(values)){const l=program.loc[name];if(l==null)continue;if(v instanceof Float32Array){const t=program.types[name];t===g.FLOAT_VEC4?g.uniform4fv(l,v):t===g.FLOAT_VEC3?g.uniform3fv(l,v):t===g.FLOAT_VEC2?g.uniform2fv(l,v):g.uniform1fv(l,v);}else if(Array.isArray(v))g.uniform2fv(l,v);else if(typeof v==='number')g.uniform1f(l,v);}g.drawArrays(g.TRIANGLES,0,3);}
@@ -2593,13 +2618,13 @@ void main(){
     this.upload(this.inputA,a);this.upload(this.inputB,b);
     const q=this.quality||1,v={...values,scanCount:(values.scanCount||110)*q,shapeK,sig:[this.sw,this.sh],trackSize:[this.tw,this.th],lines:(values.lines||288)*this.canvas.height/1080,maskPaint:this.maskActive,time,dt,fitA:fit(a),fitB:fit(b),outputSize:[this.canvas.width,this.canvas.height]},i=this.frame%2,j=1-i;
     let paint=this.maskTex;if(this.trackOn&&this.maskActive&&values.trackFollow>.5){const n=this.tk++%2;this.pass(this.track,this.tracks[n],{a:this.inputA,lut:this.lutTex,previous:this.tracks[1-n].texture,seedMask:this.maskTex,found:this.found.texture},{...v,seed:this.trackSeed});this.trackSeed=0;paint=this.tracks[n].texture;this.pass(this.presence,this.found,{mask:paint},v);}else this.trackSeed=1;
-    if(values.keyMode>3.5){this.pass(this.reliefProg,this.reliefs,{a:this.inputA},v);const n=++this.sk%2;this.pass(this.shadeProg,this.shades[n],{relief:this.reliefs.texture,paint,previous:this.shades[1-n].texture},{...v,shadeFresh:this.shadeLive?.65:1});this.shadeLive=1;paint=this.shades[n].texture;v.maskPaint=1;}else this.shadeLive=0;
+    v.shadeOn=0;v.otherOn=this.otherOn;if(values.keyMode>3.5){this.pass(this.reliefProg,this.reliefs,{a:this.inputA,heightMap:this.heightTex},{...v,heightOn:this.heightOn});const n=++this.sk%2;this.pass(this.shadeProg,this.shades[n],{relief:this.reliefs.texture,paint,previous:this.shades[1-n].texture},{...v,heightOn:this.heightOn,shadeFresh:this.shadeLive?.65:1});this.shadeLive=1;let shade=this.shades[n].texture;if((values.lightEdge||0)>0){this.pass(this.seamProg,this.seam,{shade,paint},v);shade=this.seam.texture;}paint=shade;v.maskPaint=1;v.shadeOn=1;}else this.shadeLive=0;
     let plate=this.plates[this.pk%2].texture;if((values.cloak||0)>0&&this.maskActive||((values.cloak||0)>0&&values.keyMode>.5)){const n=++this.pk%2;this.pass(this.plateProg,this.plates[n],{a:this.inputA,paint,previous:this.plates[1-n].texture},v);plate=this.plates[n].texture;}
     this.pass(this.encode,this.raw,{a:this.inputA,b:this.inputB,paint,plate},v);
     this.pass(this.bend,this.bent[i],{raw:this.raw.texture,previous:this.bent[j].texture},v);
     this.pass(this.receiver,this.locks[i],{signal:this.bent[i].texture,previous:this.locks[j].texture},v);
     this.pass(this.decode,this.decoded,{signal:this.bent[i].texture,locks:this.locks[i].texture,a:this.inputA},v);
-    this.pass(this.finish,this.frames[i],{decoded:this.decoded.texture,previous:this.frames[j].texture,a:this.inputA,paint},v);
+    this.pass(this.finish,this.frames[i],{decoded:this.decoded.texture,previous:this.frames[j].texture,a:this.inputA,paint,other:this.otherTex},v);
     let shown=this.frames[i].texture;if(this.layers){this.pass(this.parts,this.comp,{image:shown,a:this.inputA},{...v,...this.layers});shown=this.comp.texture;}
     this.pass(this.present,null,{image:shown,a:this.inputA,paint},v);this.frame++;
   }
@@ -2630,13 +2655,14 @@ const groups={
  tube:[['Carrier texture','Let the colour carrier show as a dot pattern, and let it wander.',[['leak','Carrier texture',0,2,.01,0,''],['weave','Weave',0,1,.001,0,''],['crawl','Crawl (the pattern creeps and shimmers)',0,1,.001,.3,''],['disorder','Disorder',0,1,.001,.8,''],['carrierScale','Carrier size',1,5,.01,1,'×'],['smear','Chroma smear',0,1,.001,0,'']]],
  ['Tube','How the screen makes light. Pick a set above, then adjust.',[['crt','Cathode-ray tube',0,1,1,0,''],['mask','Mask: 0 none · 1 stripes · 2 slots · 3 dots',0,3,1,1,''],['pixelSize','Mask pitch',3,24,.25,6,'px'],['phosphor','Mask strength',0,1,.01,.25,''],['beam','Scanline beam',0,1,.001,.7,''],['lines','Visible lines',180,576,1,288,''],['picture','Picture (contrast)',.6,2.5,.01,1.2,''],['black','Black level cut',0,.4,.001,.07,''],['focus','Focus',0,1,.001,.6,''],['vivid','Phosphor colour',0,1,.001,.6,''],['cool','White point 6500K → 9300K',0,1,.001,0,''],['mono','Monochrome tube',0,1,1,0,''],['monoTint','Mono phosphor: 0 white · 1 green · 2 amber · 3 ice blue',0,3,1,0,''],['persist','Phosphor persistence',0,.95,.001,0,''],['converge','Convergence error',0,1,.001,0,'']]],
  ['Glass','The faceplate in front of the phosphor.',[['shape','Screen shape 16:9 → 4:3',0,1,1,0,''],['curve','Screen curve',0,1,.001,0,''],['cylinder','Cylindrical tube',0,1,1,0,''],['bloom','Glow',0,1,.001,0,''],['halation','Halation',0,1,.001,.4,''],['glass','Glass reflection',0,1,.001,.4,''],['vignette','Dark corners',0,1,.001,0,''],['grille','Flat stripe mask (tube off)',0,1,.001,0,'']]]]
- ,mask:[['Key from the picture','Select by brightness, by colour, or just the drawn lines (the outlines in a cartoon). It follows moving video.',[['keyMode','Key: 0 off · 1 brightness · 2 colour · 3 lines · 4 shadows',0,4,1,0,''],['keyLow','Brightness from',0,1,.001,.5,''],['keyHigh','Brightness to',0,1,.001,1,''],['keyTol','Colour tolerance',0,1,.001,.18,''],['keySoft','Edge softness',0,.5,.001,.06,''],['lineWidth','Lines: widest line',1,24,.1,10,'px'],['lineSens','Lines: sensitivity',0,1,.001,.8,''],['lightAngle','Shadows: light direction',0,360,1,135,'°'],['lightHeight','Shadows: light height',5,85,1,30,'°'],['lightDepth','Shadows: relief depth',0,1,.001,.5,''],['lightReach','Shadows: shadow length',0,1,.001,.4,''],['lightDetail','Shadows: shape size',0,1,.001,.5,''],['lightSpin','Shadows: light orbit',-2,2,.01,0,'']]],
+ ,mask:[['Key from the picture','Select by brightness, by colour, or just the drawn lines (the outlines in a cartoon). It follows moving video.',[['keyMode','Key: 0 off · 1 brightness · 2 colour · 3 lines · 4 shadows',0,4,1,0,''],['keyLow','Brightness from',0,1,.001,.5,''],['keyHigh','Brightness to',0,1,.001,1,''],['keyTol','Colour tolerance',0,1,.001,.18,''],['keySoft','Edge softness',0,.5,.001,.06,''],['lineWidth','Lines: widest line',1,24,.1,10,'px'],['lineSens','Lines: sensitivity',0,1,.001,.8,'']]],
+ ['Light and shadow','Key 4. Place a light: the effect lands where its shadows fall. Invert puts it on the lit side.',[['lightMode','Light: 0 far away · 1 lamp · 2 follows the pointer · 3 follows the brightest point',0,3,1,0,''],['lightAngle','Far light: direction',0,360,1,135,'°'],['lightX','Lamp: across',-.5,1.5,.001,.3,''],['lightY','Lamp: down',-.5,1.5,.001,.25,''],['lightHeight','Light height',5,85,1,30,'°'],['lightSpin','Light orbit',-2,2,.01,0,''],['lightSource','Shape from: 0 brightness · 1 the subject as a cut-out · 2 real depth',0,2,1,0,''],['lightDepth','Relief depth',0,1,.001,.5,''],['lightReach','Shadow length',0,1,.001,.4,''],['lightDetail','Shape size',0,1,.001,.5,''],['lightEdge','Shadow edge only: width',0,30,.1,0,'px'],['lightShow','Show the light',0,1,.001,0,'']]],
  ['Cloak','Fill the selection with the picture beside it, so the subject vanishes into its background.',[['cloak','Cloak',0,1,.001,0,''],['cloakMode','Fill: 0 background · 1 shifted copy',0,1,1,0,''],['cloakX','Fill offset across',-.5,.5,.001,0,''],['cloakY','Fill offset up / down',-.5,.5,.001,0,'']]],
  ['Selection','How clicked areas are found and blended.',[['wandTol','Wand tolerance',0,1,.001,.14,''],['maskFeather','Feather',0,30,.5,3,'px'],['maskInvert','Invert selection',0,1,1,0,''],['trackFollow','Follow in video',0,1,1,1,''],['trackReach','Follow reach',0,1,.001,.35,'']]]],
  parts:[['Split','How the picture is divided.',[['partSpread','Keep parts together',0,3,.01,.2,'']]]],
  hidden:[['','',[['keyR','',0,1,.001,1,''],['keyG','',0,1,.001,0,''],['keyB','',0,1,.001,0,'']]]]
 };
-const maskKeys=['cloak','cloakMode','cloakX','cloakY','keyMode','keyLow','keyHigh','keyTol','keySoft','lineWidth','lineSens','lightAngle','lightHeight','lightDepth','lightReach','lightSpin','lightDetail','wandTol','maskFeather','maskInvert','trackFollow','trackReach','keyR','keyG','keyB'];
+const maskKeys=['cloak','cloakMode','cloakX','cloakY','keyMode','keyLow','keyHigh','keyTol','keySoft','lineWidth','lineSens','lightAngle','lightHeight','lightDepth','lightReach','lightSpin','lightDetail','lightMode','lightX','lightY','lightSource','lightEdge','lightShow','wandTol','maskFeather','maskInvert','trackFollow','trackReach','keyR','keyG','keyB'];
 // Tube types. Mask pitch follows published figures where they exist: a 20-inch PVM (0.25 to 0.31 mm stripe pitch, 800 TV lines) has
 // roughly 415 to 515 RGB triads across the screen, which is about 3 px per triad on the 1440 px wide 4:3 picture; consumer sets
 // resolve around 300 TV lines, so their triads are nearly twice as wide. The rest is the general character of each kind of set.
@@ -2852,7 +2878,7 @@ let last=performance.now(),lastRender=0,fpsTime=last,frames=0;
 // the screen's pixels. While not recording, coarsen both so each still covers a few screen pixels. Recordings
 // and fullscreen-size views keep the exact settings.
 function viewState(){if(!state.crt||recorder?.state==='recording')return state;const c=$('#output'),r=c.getBoundingClientRect(),fit=Math.min(r.width/c.width,r.height/c.height)*(window.devicePixelRatio||1);if(!(fit>0)||fit>=.95)return state;return {...state,pixelSize:Math.max(3,Math.round(state.pixelSize*fit))/fit,lines:Math.min(state.lines,Math.round(1080*fit/3))};}
-function tick(now){if(!engine)return;requestAnimationFrame(tick);if(now-lastRender<30)return;lastRender=now;const dt=Math.min((now-last)/1000,.1);last=now;if(running)simTime+=dt;drawDemo(simTime);drawBars(bars,simTime*.7);partsTick();personTick();for(const s of[sourceA,sourceB])s?._anim?.step(running?dt:0);try{if(recorder?.frame)queueMicrotask(()=>recorder?.frame?.(performance.now()-recordStart));engine.render(sourceA||demo,sourceB||bars,{...viewState(),maskView:showMask&&recorder?.state!=='recording'?1:0},simTime,running?dt:0);frames++;}catch(e){$('#perf').textContent='ENGINE ERROR';console.error(e);engine=null;toast('Rendering stopped: '+e.message);return;}$('#clock').textContent=formatTime(sourceA instanceof HTMLVideoElement?sourceA.currentTime:sourceA?._anim?sourceA._anim.time:simTime);if(sourceA?._anim&&!scrubbing)$('#seek').value=sourceA._anim.time/sourceA._anim.duration;if(sourceA instanceof HTMLVideoElement&&!scrubbing&&sourceA.duration)$('#seek').value=sourceA.currentTime/sourceA.duration;if(now-fpsTime>1000){fpsTime=now;frames=0;}if(recorder?.state==='recording'){$('#recInfo').textContent=`recording ${formatTime((now-recordStart)/1000)}`;if(recordUntil&&now-recordStart>=recordUntil||recordClip&&now-recordStart>400&&(recordClip.ended||recordClip.currentTime>=recordClip.duration-.03))stopRecord();else if(now-recordStart>600000){stopRecord();toast('10-minute take limit reached. Save this take and start another.');}}}
+function tick(now){if(!engine)return;requestAnimationFrame(tick);if(now-lastRender<30)return;lastRender=now;const dt=Math.min((now-last)/1000,.1);last=now;if(running)simTime+=dt;drawDemo(simTime);drawBars(bars,simTime*.7);partsTick();personTick();shadowTick();for(const s of[sourceA,sourceB])s?._anim?.step(running?dt:0);try{if(recorder?.frame)queueMicrotask(()=>recorder?.frame?.(performance.now()-recordStart));const view=lightView(viewState());otherTick(view,simTime,running?dt:0);engine.render(sourceA||demo,sourceB||bars,{...view,maskView:showMask&&recorder?.state!=='recording'?1:0},simTime,running?dt:0);frames++;}catch(e){$('#perf').textContent='ENGINE ERROR';console.error(e);engine=null;toast('Rendering stopped: '+e.message);return;}$('#clock').textContent=formatTime(sourceA instanceof HTMLVideoElement?sourceA.currentTime:sourceA?._anim?sourceA._anim.time:simTime);if(sourceA?._anim&&!scrubbing)$('#seek').value=sourceA._anim.time/sourceA._anim.duration;if(sourceA instanceof HTMLVideoElement&&!scrubbing&&sourceA.duration)$('#seek').value=sourceA.currentTime/sourceA.duration;if(now-fpsTime>1000){fpsTime=now;frames=0;}if(recorder?.state==='recording'){$('#recInfo').textContent=`recording ${formatTime((now-recordStart)/1000)}`;if(recordUntil&&now-recordStart>=recordUntil||recordClip&&now-recordStart>400&&(recordClip.ended||recordClip.currentTime>=recordClip.duration-.03))stopRecord();else if(now-recordStart>600000){stopRecord();toast('10-minute take limit reached. Save this take and start another.');}}}
 try{engine=new FaultEngine($('#output'));setPatch(0);document.querySelector('[data-tab="output"]').click();requestAnimationFrame(tick);}catch(e){renderControls();$('#perf').textContent='GPU UNAVAILABLE';toast(e.message);$('#record').disabled=true;console.error(e);}
 $('#output').addEventListener('webglcontextlost',e=>{e.preventDefault();engine=null;stopRecord();toast('Graphics context lost. Reload FAULT to restart.');});
 // Read-only diagnostic access for local smoke tests.
@@ -2907,12 +2933,13 @@ async function smartSelect(x,y,value){if(samBusy)return;samBusy=true;const end=a
   const data=m.data,off=best*h*w;for(let yy=0;yy<MH;yy++){const sy=Math.min(h-1,Math.floor(yy*h/MH))*w+off;for(let xx=0;xx<MW;xx++)if(data[sy+Math.min(w-1,Math.floor(xx*w/MW))])maskSel[yy*MW+xx]=value;}
   maskCommit();}catch(e){console.error(e);sam=null;maskStatus('');toast('Smart select could not load (it needs an internet connection the first time). Using the colour wand instead.');maskTool='wand';if(tab==='mask')renderControls();wandSelect(x,y,value);}finally{samBusy=false;end();}}
 function setMaskTool(t){maskTool=maskTool===t?null:t;document.body.classList.toggle('selecting',!!maskTool);if(maskTool==='smart')samLoad().then(()=>maskStatus()).catch(()=>{});if(tab==='mask')renderControls();}
-$('#monitor').addEventListener('click',e=>{if(!maskTool||e.target.closest('button'))return;const pt=stagePoint(e);if(!pt)return;const [x,y]=pt;
+$('#monitor').addEventListener('click',e=>{if(!maskTool||maskTool==='light'||e.target.closest('button'))return;const pt=stagePoint(e);if(!pt)return;const [x,y]=pt;
  if(maskTool==='pick'){const c=snapshot().getImageData(Math.min(MW-1,Math.floor(x*MW)),Math.min(MH-1,Math.floor(y*MH)),1,1).data;state.keyR=c[0]/255;state.keyG=c[1]/255;state.keyB=c[2]/255;state.keyMode=2;maskTool=null;document.body.classList.remove('selecting');if(tab==='mask')renderControls();toast('Key colour picked');return;}
  const value=e.altKey?0:1;if(maskTool==='smart')smartSelect(x,y,value);else wandSelect(x,y,value);});
 function maskTools(panel){const group=document.createElement('section');group.className='control-group';const heading=document.createElement('h2');heading.className='group-title';heading.textContent='SELECT ON THE PICTURE';const text=document.createElement('p');text.className='group-hint';text.textContent='Pick a tool, then click the picture to add an area. Alt-click removes. The effect shows only where selected.';const row=document.createElement('div');row.className='tube-types';
- for(const [label,hint,on,action]of[['subject','Find the main subject in every frame automatically: a person, an animal or an object. Follows video and the live cam. Loads small models the first time.',personOn,()=>setPerson(!personOn)],['smart select','Click an object to select it. Loads a small model the first time.',maskTool==='smart',()=>setMaskTool('smart')],['colour wand','Click to select the connected area of similar colour.',maskTool==='wand',()=>setMaskTool('wand')],['pick key colour','Click a colour: the effect follows that colour, also in video.',maskTool==='pick',()=>setMaskTool('pick')],['invert',"Swap what is selected and what isn't.",!!state.maskInvert,()=>{state.maskInvert=state.maskInvert?0:1;renderControls();}],['clear selection','Remove the clicked areas.',false,()=>{maskClear();toast('Selection cleared');}],['show mask','Tint the areas the effect reaches in purple. Only on screen, never in captures.',showMask,()=>{showMask=!showMask;renderControls();}],['mask off','Clear the selection and turn the key off.',false,()=>{setPerson(false);state.keyMode=0;state.maskInvert=0;maskTool=null;document.body.classList.remove('selecting');maskClear();renderControls();}]]){const b=document.createElement('button');b.textContent=label;b.title=hint;b.className=on?'on':'';b.onclick=action;offKey(b,label,on);row.append(b);}
- const status=document.createElement('p');status.className='hint';status.id='maskStatus';group.append(heading,text,row,status);panel.append(group);maskStatus();}
+ for(const [label,hint,on,action]of[['subject','Find the main subject in every frame automatically: a person, an animal or an object. Follows video and the live cam. Loads small models the first time.',personOn,()=>setPerson(!personOn)],['smart select','Click an object to select it. Loads a small model the first time.',maskTool==='smart',()=>setMaskTool('smart')],['colour wand','Click to select the connected area of similar colour.',maskTool==='wand',()=>setMaskTool('wand')],['pick key colour','Click a colour: the effect follows that colour, also in video.',maskTool==='pick',()=>setMaskTool('pick')],['place light','Press or drag on the picture to put a lamp there. The effect lands in its shadows (key 4).',maskTool==='light',()=>{setMaskTool('light');if(maskTool==='light'&&state.keyMode!==4){state.keyMode=4;state.lightMode=1;renderControls();}}],['invert',"Swap what is selected and what isn't.",!!state.maskInvert,()=>{state.maskInvert=state.maskInvert?0:1;renderControls();}],['clear selection','Remove the clicked areas.',false,()=>{maskClear();toast('Selection cleared');}],['show mask','Tint the areas the effect reaches in purple. Only on screen, never in captures.',showMask,()=>{showMask=!showMask;renderControls();}],['mask off','Clear the selection and turn the key off.',false,()=>{otherLook=-1;setPerson(false);state.keyMode=0;state.maskInvert=0;maskTool=null;document.body.classList.remove('selecting');maskClear();renderControls();}]]){const b=document.createElement('button');b.textContent=label;b.title=hint;b.className=on?'on':'';b.onclick=action;offKey(b,label,on);row.append(b);}
+ const side=document.createElement('label');side.className='other-side';const st=document.createElement('span');st.textContent='outside the selection';const pick=document.createElement('select');pick.title='What shows where the effect does not reach: the clean picture, or a second look. A second look renders everything twice, so it is slower.';pick.append(new Option('clean picture','-1'),...patches.map((q,n)=>new Option(q.name.toLowerCase(),String(n))));pick.value=String(otherLook);pick.onchange=()=>{otherLook=+pick.value;if(otherLook>=0&&!state.keyMode&&!maskCount&&!personOn)toast('Select something first: the second look shows outside the selection');};side.append(st,pick);
+ const status=document.createElement('p');status.className='hint';status.id='maskStatus';group.append(heading,text,row,side,status);panel.append(group);maskStatus();}
 
 // ---- Parts: split any picture into ten parts and treat each one separately ----
 // The split is a running k-means over colour and position on a small copy of the frame: ten centres that keep
@@ -2961,10 +2988,11 @@ try{const saved=+localStorage.getItem('fault-quality')||(localStorage.getItem('f
 const MP_VER='1.2.3',MP_LIB=`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}`,MP_MODEL='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
 
 function setSubject(on){if(on===personOn)return;setPerson(on);}
+async function loadPersonSeg(){if(personSeg)return personSeg;const V=await import(MP_LIB+'/vision_bundle.mjs'),files=await V.FilesetResolver.forVisionTasks(MP_LIB+'/wasm');
+ const make=d=>V.ImageSegmenter.createFromOptions(files,{baseOptions:{modelAssetPath:MP_MODEL,delegate:d},runningMode:'VIDEO',outputConfidenceMasks:true,outputCategoryMask:false});
+ personSeg=await make('GPU').catch(()=>make('CPU'));return personSeg;}
 async function setPerson(on){const was=personOn;personOn=on;if(tab==='mask')renderControls();if(!on){if(was)maskClear();return;}loadSalient().catch(()=>{});
- let end=()=>{};try{if(!personSeg){maskStatus('loading subject finder (first time only)…');end=await busy('loading subject finder…');const V=await import(MP_LIB+'/vision_bundle.mjs'),files=await V.FilesetResolver.forVisionTasks(MP_LIB+'/wasm');
-   const make=d=>V.ImageSegmenter.createFromOptions(files,{baseOptions:{modelAssetPath:MP_MODEL,delegate:d},runningMode:'VIDEO',outputConfidenceMasks:true,outputCategoryMask:false});
-   personSeg=await make('GPU').catch(()=>make('CPU'));}
+ let end=()=>{};try{if(!personSeg){maskStatus('loading subject finder (first time only)…');end=await busy('loading subject finder…');await loadPersonSeg();}
   end();if(personOn){toast('Subject finder on: the selection follows the main subject');maskStatus();}}
  catch(e){end();console.error(e);personOn=false;if(tab==='mask')renderControls();toast('The subject finder could not load (it needs an internet connection the first time).');}}
 function personTick(){if(!personOn||!personSeg||personBusy)return;const now=performance.now();if(now-personLast<(running?33:250))return;personLast=now;personBusy=true;
@@ -3010,6 +3038,60 @@ async function salientTick(){if(!salient||salientBusy||performance.now()-salient
   let lo=1e9,hi=-1e9;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=o[y*320+x];if(v<lo)lo=v;if(v>hi)hi=v;}
   const m=new Uint8Array(MW*MH),t=lo+(hi-lo)*.5;for(let y=0;y<MH;y++){const sy=Math.min(h-1,Math.floor(y*k))*320;for(let x=0;x<MW;x++)m[y*MW+x]=o[sy+Math.min(w-1,Math.floor(x*k))]>t?1:0;}
   salientMask=m;}catch(e){console.error(e);}finally{salientBusy=false;}}
+
+// ---- Light and shadow (mask key 4) ----
+// The engine finds the shadows; this part feeds it. Where the lamp is (dragged on the picture, under the pointer, or at
+// the brightest point), and what the picture's shape is taken from: its brightness, the subject as a raised cut-out,
+// or a depth estimate (Depth Anything V2 Small, Apache 2.0, run with onnxruntime-web and loaded on first use).
+let lightDrag=false,pointerAt=null,lightBright=null,brightAt=0,heightKind=0;
+function lightSet(e){const pt=stagePoint(e);if(!pt)return false;state.lightX=+pt[0].toFixed(3);state.lightY=+pt[1].toFixed(3);return true;}
+$('#monitor').addEventListener('pointerdown',e=>{if(maskTool!=='light'||e.target.closest('button'))return;if(!lightSet(e))return;state.keyMode=4;state.lightMode=1;lightDrag=true;try{$('#monitor').setPointerCapture(e.pointerId);}catch{}e.preventDefault();});
+$('#monitor').addEventListener('pointermove',e=>{pointerAt=stagePoint(e)||pointerAt;if(lightDrag)lightSet(e);});
+for(const ev of['pointerup','pointercancel'])$('#monitor').addEventListener(ev,()=>{if(!lightDrag)return;lightDrag=false;if(tab==='mask')renderControls();edited();});
+function lightView(v){if(v.keyMode!==4)return v;const at=v.lightMode===2?pointerAt:v.lightMode===3?lightBright:null;return at?{...v,lightX:at[0],lightY:at[1]}:v;}
+const tiny=document.createElement('canvas');tiny.width=48;tiny.height=27;
+function brightTick(){const now=performance.now();if(now-brightAt<100)return;brightAt=now;snapshot();const g=tiny.getContext('2d',{willReadFrequently:true});g.drawImage(snap,0,0,48,27);const d=g.getImageData(0,0,48,27).data;let best=-1,bx=24,by=13;
+ for(let y=1;y<26;y++)for(let x=1;x<47;x++){let v=0;for(const o of[0,-4,4,-192,192]){const i=(y*48+x)*4+o;v+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;}if(v>best){best=v;bx=x;by=y;}}
+ const p=[(bx+.5)/48,(by+.5)/27];lightBright=lightBright?[lightBright[0]+(p[0]-lightBright[0])*.3,lightBright[1]+(p[1]-lightBright[1])*.3]:p;}
+// Where the source sits inside the picture-sized canvases (the same placing as snapshot()).
+function srcRect(W,H){const src=sourceA||demo,w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height,aspect=$('#output').width/$('#output').height/shapeK(),r=w/h/aspect,fx=r>1?1:r,fy=r>1?1/r:1;return [(1-fx)/2*W,(1-fy)/2*H,fx*W,fy*H,w/h];}
+function heightFail(what){console.error(what);state.lightSource=0;if(tab==='mask')renderControls();toast(what+' could not load (it needs an internet connection the first time). Using brightness instead.');}
+const cut=document.createElement('canvas');let cutLoad=null,cutLast=0;
+function cutTick(){if(!personSeg){cutLoad||=(async()=>{const end=await busy('loading subject finder…');try{await loadPersonSeg();loadSalient().catch(()=>{});}catch(e){console.error(e);heightFail('The subject finder');}finally{end();cutLoad=null;}})();return;}
+ const now=performance.now();if(personBusy||now-cutLast<(running?66:400))return;cutLast=now;
+ try{snapshot();const r=personSeg.segmentForVideo(snap,now),m=r.confidenceMasks?.[0];if(!m)return;const d=m.getAsFloat32Array(),w=m.width,h=m.height;if(cut.width!==MW||cut.height!==MH){cut.width=MW;cut.height=MH;}
+  const g=cut.getContext('2d'),img=g.createImageData(MW,MH),px=img.data;let n=0;
+  for(let y=0;y<MH;y++){const sy=Math.min(h-1,Math.floor(y*h/MH))*w;for(let x=0;x<MW;x++){const v=d[sy+Math.min(w-1,Math.floor(x*w/MW))],i=(y*MW+x)*4;if(v>.5)n++;px[i]=px[i+1]=px[i+2]=v*255;px[i+3]=255;}}
+  r.close?.();if(n<MW*MH*.01){salientTick();if(salientMask)for(let i=0;i<MW*MH;i++)px[i*4]=px[i*4+1]=px[i*4+2]=salientMask[i]*255;}
+  g.putImageData(img,0,0);engine.setHeight(cut);heightKind=1;}catch(e){console.error(e);}}
+const DEPTH_MODEL='https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model_quantized.onnx';
+let depth=null,depthLoad=null,depthBusy=false,depthFor=null,depthRange=null,depthMs=0;const depthIn=document.createElement('canvas'),depthOut=document.createElement('canvas'),depthMap=document.createElement('canvas');
+async function loadDepth(){if(depth)return depth;const ort=salient?.ort||await import(ORT+'ort.wasm.min.mjs');ort.env.wasm.wasmPaths=ORT;ort.env.wasm.numThreads=1;depth={ort,session:await ort.InferenceSession.create(DEPTH_MODEL,{executionProviders:['wasm']})};return depth;}
+function depthTick(){if(!depth){depthLoad||=(async()=>{const end=await busy('loading depth model (first time only, 27 MB)…');try{await loadDepth();}catch(e){console.error(e);heightFail('The depth model');}finally{end();depthLoad=null;}})();return;}
+ if(depthBusy)return;const src=sourceA||demo,key=src,moves=sourceMoves();if(!moves&&depthFor===key&&depthMap._w===MW&&depthMap._h===MH&&heightKind===2)return;depthBusy=true;
+ (async()=>{try{const t0=performance.now(),{ort,session}=depth,[rx,ry,rw,rh,ar]=srcRect(MW,MH),long=moves?252:392,W=14*Math.max(4,Math.round((ar>=1?long:long*ar)/14)),H=14*Math.max(4,Math.round((ar>=1?long/ar:long)/14));
+   depthIn.width=W;depthIn.height=H;const g=depthIn.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,W,H);const px=g.getImageData(0,0,W,H).data,n=W*H,inp=new Float32Array(3*n),mean=[.485,.456,.406],sd=[.229,.224,.225];
+   for(let i=0;i<n;i++)for(let c=0;c<3;c++)inp[c*n+i]=(px[i*4+c]/255-mean[c])/sd[c];
+   const out=await session.run({[session.inputNames[0]]:new ort.Tensor('float32',inp,[1,3,H,W])}),t=out[session.outputNames[0]],o=t.data,oh=t.dims[t.dims.length-2],ow=t.dims[t.dims.length-1];
+   let lo=1e9,hi=-1e9;for(let i=0;i<o.length;i++){const v=o[i];if(v<lo)lo=v;if(v>hi)hi=v;}
+   depthRange=depthRange&&moves?[depthRange[0]+(lo-depthRange[0])*.2,depthRange[1]+(hi-depthRange[1])*.2]:[lo,hi];const [a,b]=depthRange,k=255/Math.max(b-a,1e-6);
+   depthOut.width=ow;depthOut.height=oh;const og=depthOut.getContext('2d'),img=og.createImageData(ow,oh),q=img.data;for(let i=0;i<ow*oh;i++){const v=Math.max(0,Math.min(255,(o[i]-a)*k));q[i*4]=q[i*4+1]=q[i*4+2]=v;q[i*4+3]=255;}og.putImageData(img,0,0);
+   const mw=Math.round(MW/2),mh=Math.round(MH/2);depthMap.width=mw;depthMap.height=mh;const mg=depthMap.getContext('2d');mg.fillStyle='#000';mg.fillRect(0,0,mw,mh);mg.imageSmoothingQuality='high';mg.drawImage(depthOut,rx/2,ry/2,rw/2,rh/2);depthMap._w=MW;depthMap._h=MH;
+   if(state.keyMode===4&&state.lightSource===2&&engine){engine.setHeight(depthMap);heightKind=2;depthFor=key;}depthMs=performance.now()-t0;}
+  catch(e){console.error(e);depth=null;heightFail('The depth model');}finally{depthBusy=false;}})();}
+function shadowTick(){if(!engine)return;const on=state.keyMode===4,want=on?state.lightSource:0;if(on&&state.lightMode===3)brightTick();
+ if(!want){if(heightKind){engine.setHeight(null);heightKind=0;depthFor=null;}return;}
+ if(want===1){depthFor=null;cutTick();}else depthTick();}
+// The other side: a second look for everything outside the selection. A second engine renders it with the selection
+// turned inside out, and the first engine uses that picture in place of the clean one.
+let otherLook=-1,otherEngine=null,otherCanvas=null,otherBad=false;
+function otherTick(view,time,dt){const use=otherLook>=0&&patches[otherLook]&&!otherBad&&(view.keyMode||maskCount);if(!use){if(engine.otherOn)engine.setOther(null);return;}
+ try{const out=$('#output');if(!otherEngine){otherCanvas=document.createElement('canvas');otherCanvas.width=out.width;otherCanvas.height=out.height;otherEngine=new FaultEngine(otherCanvas);otherEngine.quality=engine.quality;otherEngine.resize(out.width,out.height,true);}
+  if(otherCanvas.width!==out.width||otherCanvas.height!==out.height||otherEngine.quality!==engine.quality){otherEngine.quality=engine.quality;otherEngine.resize(out.width,out.height,true);}
+  otherEngine.setMask(maskCount?maskSoft:null);otherEngine.setHeight(heightKind===1?cut:heightKind===2?depthMap:null);
+  const look=lookState(otherLook),v={...look,bypass:0,rawOut:1,cloak:0};for(const k of maskKeys)if(k!=='cloak')v[k]=view[k];v.maskInvert=view.maskInvert?0:1;
+  otherEngine.render(sourceA||demo,sourceB||bars,v,time,dt);engine.setOther(otherCanvas);}
+ catch(e){console.error(e);otherBad=true;engine.setOther(null);toast('The second look could not start on this device.');}}
 
 $('#resetLook').onclick=resetLook;$('#blendMode').onclick=()=>setBlendMode(!blendMode);
 
