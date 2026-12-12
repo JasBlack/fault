@@ -2165,7 +2165,7 @@ float texturePhase(vec2 p){float tm=time*(1.+crawl*14.),line=floor(p.y*SH)+2.*fl
 float texturePatch(vec2 p){float tm=time*(1.+crawl*14.);return mix(1.,.15+1.25*smoothstep(.22,.62,noise2(vec2(p.x*2.2,floor(p.y*SH)*.009)+tm*.012+11.)),disorder*.85);}
 // Selection: where the effect applies. A key taken from the source picture (a brightness band or a colour) and/or
 // a painted mask, both in picture space. With neither in use the whole picture is selected.
-uniform float keyMode,keyLow,keyHigh,keySoft,keyR,keyG,keyB,keyTol,maskPaint,maskInvert,lineWidth,lineSens;
+uniform float keyMode,keyLow,keyHigh,keySoft,keyR,keyG,keyB,keyTol,maskPaint,maskInvert,lineWidth,lineSens,lightAngle,lightHeight,lightDepth,lightReach,lightSpin,lightDetail;
 float kl(sampler2D src,vec2 o){return dot(texture(src,clamp(o,0.,1.)).rgb,vec3(.299,.587,.114));}
 // Drawn lines: a pixel darker (or lighter) than the picture on both sides of it, in any direction. Big flat areas are not lines.
 float lineKey(sampler2D src,vec2 o){vec2 ts=vec2(textureSize(src,0));float c=kl(src,o),best=0.;
@@ -2175,7 +2175,7 @@ float lineKey(sampler2D src,vec2 o){vec2 ts=vec2(textureSize(src,0));float c=kl(
 float selection(sampler2D src,sampler2D paint,vec2 fit,vec2 p){
  if(keyMode<.5&&maskPaint<.5)return 1.;
  float sel=0.,s=max(keySoft,.002);
- if(keyMode>.5){vec2 o=(p-.5)/fit+.5;vec3 c=vec3(0);if(all(greaterThanEqual(o,vec2(0)))&&all(lessThanEqual(o,vec2(1))))c=texture(src,o).rgb;
+ if(keyMode>.5&&keyMode<3.5){vec2 o=(p-.5)/fit+.5;vec3 c=vec3(0);if(all(greaterThanEqual(o,vec2(0)))&&all(lessThanEqual(o,vec2(1))))c=texture(src,o).rgb;
   if(keyMode<1.5){float y=dot(c,vec3(.299,.587,.114));sel=smoothstep(keyLow-s,keyLow,y)*(1.-smoothstep(keyHigh,keyHigh+s,y));}
   else if(keyMode<2.5)sel=1.-smoothstep(keyTol,keyTol+s,distance(c,vec3(keyR,keyG,keyB))/1.732);
   else{float t=.5*(1.-lineSens);sel=smoothstep(t,t+s,lineKey(src,o));}}
@@ -2407,6 +2407,31 @@ void main(){
 uniform sampler2D mask;uniform vec2 trackSize;
 void main(){float m=0.;vec2 n=floor(trackSize/2.);for(int y=0;y<256;y++){if(float(y)>=n.y)break;for(int x=0;x<256;x++){if(float(x)>=n.x)break;m=max(m,texture(mask,(vec2(x,y)*2.+1.)/trackSize).r);}}frag=vec4(m,0,0,1);}`);
     this.plates=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.pk=0;
+    // Key 4, shadows from a light you place. The picture's brightness is read as a relief: bright stands up, dark lies low.
+    // First the relief, smoothed so that texture and grain do not count as shape. Then, for every point, is it in shadow:
+    // its slope faces away from the light, or something taller stands between it and the light. The result joins the
+    // painted mask, so every later stage treats it as a selection.
+    this.reliefs=this.target(this.tw,this.th);this.shades=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.sk=0;
+    this.reliefProg=this.program(pre+`
+uniform sampler2D a;uniform vec2 fitA;
+void main(){vec2 o=(uv-.5)/fitA+.5,ts=vec2(textureSize(a,0)),px=vec2(ts.y/ts.x,1.)/1080.*(1.5+lightDetail*lightDetail*22.);float h=0.,w=0.;
+ for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){float k=exp(-float(x*x+y*y)*.35);h+=k*kl(a,o+vec2(x,y)*px);w+=k;}
+ frag=vec4(h/w,0,0,1);}`);
+    this.shadeProg=this.program(pre+`
+uniform sampler2D relief,paint,previous;uniform vec2 fitA;uniform float shadeFresh;
+float hgt(vec2 o){return texture(relief,clamp((o-.5)*fitA+.5,0.,1.)).r;}
+void main(){vec2 o=(uv-.5)/fitA+.5;float base=maskPaint>.5?texture(paint,uv).r:0.;
+ if(any(lessThan(o,vec2(0)))||any(greaterThan(o,vec2(1)))){frag=vec4(base,0,0,1);return;}
+ vec2 ts=vec2(textureSize(relief,0))*fitA,px=vec2(ts.y/ts.x,1.)/1080.;float s=max(keySoft,.002);
+ float an=radians(lightAngle)+time*lightSpin,el=radians(lightHeight),depth=6.+lightDepth*lightDepth*600.;vec2 L=vec2(cos(an),sin(an));
+ float h0=hgt(o),e=3.+lightDetail*lightDetail*20.;
+ vec2 g=vec2(hgt(o+vec2(px.x*e,0))-hgt(o-vec2(px.x*e,0)),hgt(o+vec2(0,px.y*e))-hgt(o-vec2(0,px.y*e)))/(2.*e);
+ vec3 n=normalize(vec3(-g*depth,1.));float away=sin(el)-dot(n,vec3(L*cos(el),sin(el)));
+ float att=smoothstep(.16,.2+.6*s,away);
+ float rise=tan(el)/depth,reach=20.+lightReach*520.,thrown=0.;
+ for(int i=1;i<=32;i++){float f=float(i)/32.,t=reach*f*f;thrown=max(thrown,smoothstep(.06,.07+.3*s,hgt(o+L*t*px)-h0-t*rise)*(1.-f*f*.5));}
+ float sh=max(att,thrown);sh=mix(texture(previous,uv).g,sh,shadeFresh);
+ frag=vec4(max(base,sh),sh,0,1);}`);
     this.plateProg=this.program(pre+`
 uniform sampler2D a,paint,previous;uniform vec2 fitA;
 void main(){vec2 o=(uv-.5)/fitA+.5;vec3 c=vec3(0);if(all(greaterThanEqual(o,vec2(0)))&&all(lessThanEqual(o,vec2(1))))c=texture(a,o).rgb;
@@ -2553,10 +2578,10 @@ void main(){
   // samples per line scale with the frame, so a portrait picture has the same scanline and carrier density as 16:9.
   signalSize(w,h){const q=this.quality||1,m=this.maxTex||4096;this.sw=Math.min(m,Math.round(2048*w/1920));this.sh=Math.min(m,Math.round(576*h/1080));this.tw=Math.max(2,Math.round(w/4/q));this.th=Math.max(2,Math.round(h/4/q));}
   resize(w,h,force){if(!force&&w===this.canvas.width&&h===this.canvas.height)return false;const g=this.gl,drop=t=>{g.deleteTexture(t.texture);g.deleteFramebuffer(t.fbo);};
-   for(const t of[this.raw,...this.bent,...this.locks,...this.frames,this.decoded,this.comp,...this.tracks,...this.plates])drop(t);
+   for(const t of[this.reliefs,...this.shades,this.raw,...this.bent,...this.locks,...this.frames,this.decoded,this.comp,...this.tracks,...this.plates])drop(t);
    this.canvas.width=w;this.canvas.height=h;this.signalSize(w,h);
    this.raw=this.target(this.sw,this.sh);this.bent=[this.target(this.sw,this.sh),this.target(this.sw,this.sh)];this.locks=[this.target(1,this.sh),this.target(1,this.sh)];
-   this.frames=[this.target(w,h),this.target(w,h)];this.decoded=this.target(w,h);this.comp=this.target(w,h);this.tracks=[this.target(this.tw,this.th),this.target(this.tw,this.th)];this.plates=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.trackSeed=1;this.clear();return true;}
+   this.frames=[this.target(w,h),this.target(w,h)];this.decoded=this.target(w,h);this.comp=this.target(w,h);this.tracks=[this.target(this.tw,this.th),this.target(this.tw,this.th)];this.plates=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.reliefs=this.target(this.tw,this.th);this.shades=[this.target(this.tw*2,this.th*2),this.target(this.tw*2,this.th*2)];this.shadeLive=0;this.trackSeed=1;this.clear();return true;}
   setTrack(lut){if(lut)this.upload(this.lutTex,lut);this.trackOn=lut?1:0;this.trackSeed=1;}
   clearPlate(){const g=this.gl;g.clearColor(0,0,0,0);for(const t of this.plates){g.bindFramebuffer(g.FRAMEBUFFER,t.fbo);g.clear(g.COLOR_BUFFER_BIT);}g.clearColor(0,0,0,1);}
   setMask(canvas){if(canvas)this.upload(this.maskTex,canvas);this.maskActive=canvas?1:0;}
@@ -2568,6 +2593,7 @@ void main(){
     this.upload(this.inputA,a);this.upload(this.inputB,b);
     const q=this.quality||1,v={...values,scanCount:(values.scanCount||110)*q,shapeK,sig:[this.sw,this.sh],trackSize:[this.tw,this.th],lines:(values.lines||288)*this.canvas.height/1080,maskPaint:this.maskActive,time,dt,fitA:fit(a),fitB:fit(b),outputSize:[this.canvas.width,this.canvas.height]},i=this.frame%2,j=1-i;
     let paint=this.maskTex;if(this.trackOn&&this.maskActive&&values.trackFollow>.5){const n=this.tk++%2;this.pass(this.track,this.tracks[n],{a:this.inputA,lut:this.lutTex,previous:this.tracks[1-n].texture,seedMask:this.maskTex,found:this.found.texture},{...v,seed:this.trackSeed});this.trackSeed=0;paint=this.tracks[n].texture;this.pass(this.presence,this.found,{mask:paint},v);}else this.trackSeed=1;
+    if(values.keyMode>3.5){this.pass(this.reliefProg,this.reliefs,{a:this.inputA},v);const n=++this.sk%2;this.pass(this.shadeProg,this.shades[n],{relief:this.reliefs.texture,paint,previous:this.shades[1-n].texture},{...v,shadeFresh:this.shadeLive?.65:1});this.shadeLive=1;paint=this.shades[n].texture;v.maskPaint=1;}else this.shadeLive=0;
     let plate=this.plates[this.pk%2].texture;if((values.cloak||0)>0&&this.maskActive||((values.cloak||0)>0&&values.keyMode>.5)){const n=++this.pk%2;this.pass(this.plateProg,this.plates[n],{a:this.inputA,paint,previous:this.plates[1-n].texture},v);plate=this.plates[n].texture;}
     this.pass(this.encode,this.raw,{a:this.inputA,b:this.inputB,paint,plate},v);
     this.pass(this.bend,this.bent[i],{raw:this.raw.texture,previous:this.bent[j].texture},v);
@@ -2604,13 +2630,13 @@ const groups={
  tube:[['Carrier texture','Let the colour carrier show as a dot pattern, and let it wander.',[['leak','Carrier texture',0,2,.01,0,''],['weave','Weave',0,1,.001,0,''],['crawl','Crawl (the pattern creeps and shimmers)',0,1,.001,.3,''],['disorder','Disorder',0,1,.001,.8,''],['carrierScale','Carrier size',1,5,.01,1,'×'],['smear','Chroma smear',0,1,.001,0,'']]],
  ['Tube','How the screen makes light. Pick a set above, then adjust.',[['crt','Cathode-ray tube',0,1,1,0,''],['mask','Mask: 0 none · 1 stripes · 2 slots · 3 dots',0,3,1,1,''],['pixelSize','Mask pitch',3,24,.25,6,'px'],['phosphor','Mask strength',0,1,.01,.25,''],['beam','Scanline beam',0,1,.001,.7,''],['lines','Visible lines',180,576,1,288,''],['picture','Picture (contrast)',.6,2.5,.01,1.2,''],['black','Black level cut',0,.4,.001,.07,''],['focus','Focus',0,1,.001,.6,''],['vivid','Phosphor colour',0,1,.001,.6,''],['cool','White point 6500K → 9300K',0,1,.001,0,''],['mono','Monochrome tube',0,1,1,0,''],['monoTint','Mono phosphor: 0 white · 1 green · 2 amber · 3 ice blue',0,3,1,0,''],['persist','Phosphor persistence',0,.95,.001,0,''],['converge','Convergence error',0,1,.001,0,'']]],
  ['Glass','The faceplate in front of the phosphor.',[['shape','Screen shape 16:9 → 4:3',0,1,1,0,''],['curve','Screen curve',0,1,.001,0,''],['cylinder','Cylindrical tube',0,1,1,0,''],['bloom','Glow',0,1,.001,0,''],['halation','Halation',0,1,.001,.4,''],['glass','Glass reflection',0,1,.001,.4,''],['vignette','Dark corners',0,1,.001,0,''],['grille','Flat stripe mask (tube off)',0,1,.001,0,'']]]]
- ,mask:[['Key from the picture','Select by brightness, by colour, or just the drawn lines (the outlines in a cartoon). It follows moving video.',[['keyMode','Key: 0 off · 1 brightness · 2 colour · 3 lines',0,3,1,0,''],['keyLow','Brightness from',0,1,.001,.5,''],['keyHigh','Brightness to',0,1,.001,1,''],['keyTol','Colour tolerance',0,1,.001,.18,''],['keySoft','Edge softness',0,.5,.001,.06,''],['lineWidth','Lines: widest line',1,24,.1,10,'px'],['lineSens','Lines: sensitivity',0,1,.001,.8,'']]],
+ ,mask:[['Key from the picture','Select by brightness, by colour, or just the drawn lines (the outlines in a cartoon). It follows moving video.',[['keyMode','Key: 0 off · 1 brightness · 2 colour · 3 lines · 4 shadows',0,4,1,0,''],['keyLow','Brightness from',0,1,.001,.5,''],['keyHigh','Brightness to',0,1,.001,1,''],['keyTol','Colour tolerance',0,1,.001,.18,''],['keySoft','Edge softness',0,.5,.001,.06,''],['lineWidth','Lines: widest line',1,24,.1,10,'px'],['lineSens','Lines: sensitivity',0,1,.001,.8,''],['lightAngle','Shadows: light direction',0,360,1,135,'°'],['lightHeight','Shadows: light height',5,85,1,30,'°'],['lightDepth','Shadows: relief depth',0,1,.001,.5,''],['lightReach','Shadows: shadow length',0,1,.001,.4,''],['lightDetail','Shadows: shape size',0,1,.001,.5,''],['lightSpin','Shadows: light orbit',-2,2,.01,0,'']]],
  ['Cloak','Fill the selection with the picture beside it, so the subject vanishes into its background.',[['cloak','Cloak',0,1,.001,0,''],['cloakMode','Fill: 0 background · 1 shifted copy',0,1,1,0,''],['cloakX','Fill offset across',-.5,.5,.001,0,''],['cloakY','Fill offset up / down',-.5,.5,.001,0,'']]],
  ['Selection','How clicked areas are found and blended.',[['wandTol','Wand tolerance',0,1,.001,.14,''],['maskFeather','Feather',0,30,.5,3,'px'],['maskInvert','Invert selection',0,1,1,0,''],['trackFollow','Follow in video',0,1,1,1,''],['trackReach','Follow reach',0,1,.001,.35,'']]]],
  parts:[['Split','How the picture is divided.',[['partSpread','Keep parts together',0,3,.01,.2,'']]]],
  hidden:[['','',[['keyR','',0,1,.001,1,''],['keyG','',0,1,.001,0,''],['keyB','',0,1,.001,0,'']]]]
 };
-const maskKeys=['cloak','cloakMode','cloakX','cloakY','keyMode','keyLow','keyHigh','keyTol','keySoft','lineWidth','lineSens','wandTol','maskFeather','maskInvert','trackFollow','trackReach','keyR','keyG','keyB'];
+const maskKeys=['cloak','cloakMode','cloakX','cloakY','keyMode','keyLow','keyHigh','keyTol','keySoft','lineWidth','lineSens','lightAngle','lightHeight','lightDepth','lightReach','lightSpin','lightDetail','wandTol','maskFeather','maskInvert','trackFollow','trackReach','keyR','keyG','keyB'];
 // Tube types. Mask pitch follows published figures where they exist: a 20-inch PVM (0.25 to 0.31 mm stripe pitch, 800 TV lines) has
 // roughly 415 to 515 RGB triads across the screen, which is about 3 px per triad on the 1440 px wide 4:3 picture; consumer sets
 // resolve around 300 TV lines, so their triads are nearly twice as wide. The rest is the general character of each kind of set.
