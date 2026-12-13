@@ -147,7 +147,7 @@ a.jb-mi:hover,a.jb-mi:focus-visible{background:var(--key,#222326);outline:none}
 .jb-pop-note{font-size:9px;letter-spacing:.06em;color:var(--muted,#6f7074);text-transform:none}
 .jb-pop-note.ok{color:#39ff88}.jb-pop-note.err{color:#ff8a8a}
 /* the message after an export */
-.jb-tag{position:fixed;left:16px;bottom:16px;z-index:1000;max-width:min(360px,calc(100vw - 32px));display:flex;gap:10px;align-items:flex-start;background:var(--panel,#18191b);border:1px solid var(--line,#26272a);border-left:3px solid #8b6cff;border-radius:10px;padding:12px 12px 12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.45);font:12px/1.5 'IBM Plex Mono',ui-monospace,Menlo,monospace;color:var(--text,#e4e4e1);transition:opacity .3s,transform .3s}
+.jb-tag{position:fixed;left:16px;bottom:16px;z-index:1000;max-width:min(360px,calc(100vw - 32px));display:flex;gap:10px;align-items:flex-start;background:var(--panel,#18191b);border:1px solid var(--line,#26272a);border-radius:10px;padding:12px 12px 12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.45);font:12px/1.5 'IBM Plex Mono',ui-monospace,Menlo,monospace;color:var(--text,#e4e4e1);transition:opacity .3s,transform .3s}.jb-tag::before{content:'';flex:none;width:6px;height:6px;margin-top:6px;border-radius:50%;background:#8b6cff;box-shadow:0 0 6px #8b6cff}
 .jb-tag[hidden]{display:none}
 .jb-tag.out{opacity:0;transform:translateY(8px)}
 .jb-tag b{font-weight:600}
@@ -200,7 +200,7 @@ body.selecting #monitor{touch-action:none}
  <aside class="control-column"><div class="panel inspector-head foldable folded"><div class="panel-title"><b>circuit console</b><button id="reset" class="mini">reset ↺</button></div><div class="tabs" role="tablist" aria-label="Processing controls"><button data-tab="bend" class="selected" role="tab" aria-selected="true">bend</button><button data-tab="sync" role="tab" aria-selected="false">break</button><button data-tab="output" role="tab" aria-selected="false">display</button><button data-tab="tube" role="tab" aria-selected="false">tube</button><button data-tab="mask" role="tab" aria-selected="false">mask</button><button data-tab="parts" role="tab" aria-selected="false">parts</button></div></div><div id="controls"></div></aside>
 </main>
 
-<dialog id="viewer" class="viewer"><button class="close" id="closeViewer" aria-label="Close">×</button><div id="viewerBody"></div><div class="viewer-keys"><button id="viewerSave">save / share</button><button id="viewerBack">← back to FAULT</button></div></dialog><dialog id="guide"><button class="close" id="closeGuide" aria-label="Close guide">×</button><span class="eyebrow">FAULT / GUIDE</span><h1>A picture is a signal.<br>Make it misbehave.</h1>
+<dialog id="viewer" class="viewer"><button class="close" id="closeViewer" aria-label="Close">×</button><div id="viewerBody"></div><div class="viewer-keys"><button id="viewerSave">save / share</button><button id="viewerBack">← back to FAULT</button></div></dialog><dialog id="guide"><button class="close" id="closeGuide" aria-label="Close guide">×</button><h1>A picture is a signal.<br>Make it misbehave.</h1>
 <p><strong>Start:</strong> press <strong>open image / video</strong>, drop a picture, GIF or video anywhere, or press <strong>live cam</strong> to use your camera. Pick a <strong>look</strong>, then tune it in the console on the right. Double-click a slider, or right-click any setting, to put it back.</p>
 <h3>The console</h3>
 <p><strong>Bend:</strong> resonant bands that make edges ring, <em>Relief</em> for embossed edges over grey, signal fold and signal memory.<br>
