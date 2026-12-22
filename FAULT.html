@@ -2908,13 +2908,13 @@ async function capture(live,exact){if(recorder?.state==='recording'){stopRecord(
 // It takes as long as it takes and the file has every frame at a steady rate. No sound, like record.
 let exporting=false,exportFps=0;
 // The clip's own frame rate is not exposed to a page, so find it from the clip itself: step forward in small moves until
-// the second frame shows, which gives the gap between frames, then check that gap across about sixty frames. Nothing is
+// the second frame shows, which gives the gap between frames, then check that gap across six frames and again across sixty. Nothing is
 // played, so a slow computer reads the same answer. Rates above 30 are halved (60 becomes 30), which keeps the file
 // inside what every H.264 encoder here accepts. If the browser cannot report frame times, 30 is used.
 function frameAt(v,t){return new Promise(r=>{if(!v.requestVideoFrameCallback)return r(null);let fin=false;const end=x=>{if(fin)return;fin=true;clearTimeout(cap);r(x);},cap=setTimeout(()=>end(null),4000);v.requestVideoFrameCallback((now,m)=>end(m.mediaTime));v.currentTime=t;});}
 async function clipRate(clip){let fps=30;try{const far=await frameAt(clip,Math.min(.5,clip.duration/2)),m0=far===null?null:await frameAt(clip,0);let gap=0;
   if(m0!==null)for(let k=1;k<=16&&!gap;k++){const m=await frameAt(clip,m0+k/120);if(m===null)break;if(m-m0>1e-4)gap=m-m0;}
-  if(gap){const m=await frameAt(clip,Math.min(m0+gap*60.5,clip.duration-gap*1.5)),n=m===null?0:Math.round((m-m0)/gap);if(n>=2)gap=(m-m0)/n;const raw=1/gap,near=[10,12,12.5,15,20,23.976,24,25,29.97,30,48,50,59.94,60].reduce((a,r)=>Math.abs(r-raw)<Math.abs(a-raw)?r:a);fps=Math.abs(near-raw)/near<.004?near:Math.min(60,Math.max(8,raw));}}catch(e){console.error(e);}
+  if(gap){for(const span of[6.5,60.5]){const m=await frameAt(clip,Math.min(m0+gap*span,clip.duration-gap*1.5)),n=m===null?0:Math.round((m-m0)/gap);if(n>=2)gap=(m-m0)/n;}const raw=1/gap,near=[10,12,12.5,15,20,23.976,24,25,29.97,30,48,50,59.94,60].reduce((a,r)=>Math.abs(r-raw)<Math.abs(a-raw)?r:a);fps=Math.abs(near-raw)/near<.004?near:Math.min(60,Math.max(8,raw));}}catch(e){console.error(e);}
  while(fps>31)fps/=2;return fps;}
 // Move a paused clip to a time and wait until that frame is really the one on show.
 function seekTo(v,t){return new Promise(r=>{let fin=false,shown=false,sought=false,late;const end=()=>{if(fin)return;fin=true;clearTimeout(late);clearTimeout(cap);v.removeEventListener('seeked',onSeek);r();},cap=setTimeout(end,4000),onSeek=()=>{sought=true;if(shown||!v.requestVideoFrameCallback)end();else late=setTimeout(end,90);};v.addEventListener('seeked',onSeek);v.requestVideoFrameCallback?.(()=>{shown=true;if(sought)end();});v.currentTime=t;});}
