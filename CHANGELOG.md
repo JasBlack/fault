@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.0 — export every frame
+
+- **Export every frame** (recording panel), for video files. Record works in real time, so on a slow computer or with a heavy look it skips frames. This steps through the clip one frame at a time instead: nothing is skipped, and the MP4 runs at a steady rate taken from the clip itself (above 30 frames a second it is halved). Slower than record; press stop to keep what is done. No sound. Record, record live, the camera, animated pictures and the demo work as before.
+- Thanks to the FAULT user who found the dropped frames on a low-end PC and suggested the fix.
+
 ## 1.18.0 — light and shadow, your own looks
 
 **Light and shadow**
