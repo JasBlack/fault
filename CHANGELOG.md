@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19.1 — export every frame, for more than video files
+
+- **Export every frame** now also works with the built-in demo, still pictures and animated pictures, not only video files. A still picture or the demo has no end, so the export runs until you press stop; an animated picture is exported once through. The camera is live, so it still uses record.
+
 ## 1.19.0 — export every frame
 
 - **Export every frame** (recording panel), for video files. Record works in real time, so on a slow computer or with a heavy look it skips frames. This steps through the clip one frame at a time instead: nothing is skipped, and the MP4 runs at a steady rate taken from the clip itself (above 30 frames a second it is halved). Slower than record; press stop to keep what is done. No sound. Record, record live, the camera, animated pictures and the demo work as before.
