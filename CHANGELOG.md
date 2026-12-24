@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.2: thinner green rings
+
+- The green ring on a selected key is thinner and even on all four sides. On phones the bottom of it was cut off on the tab bar.
+- **live cam** has no ring any more when it is on: its green light already says so.
+
 ## 1.19.1 — export every frame, for more than video files
 
 - **Export every frame** now also works with the built-in demo, still pictures and animated pictures, not only video files. A still picture or the demo has no end, so the export runs until you press stop; an animated picture is exported once through. The camera is live, so it still uses record.
